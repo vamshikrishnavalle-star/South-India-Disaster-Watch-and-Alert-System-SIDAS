@@ -14,7 +14,7 @@ import AnalyticsView from './components/AnalyticsView';
 import EmergencyDirectoryView from './components/EmergencyDirectoryView';
 import SettingsView from './components/SettingsView';
 import { fetchLiveRegionalWeather } from './services/liveWeather';
-import { Home, BarChart2, Globe, Settings, Volume2, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { Home, BarChart2, Globe, Settings, Volume2, AlertTriangle, ShieldCheck, AlertOctagon, MapPin, CloudRain, Waves, Zap, Wind, Mountain, Radio } from 'lucide-react';
 
 const FALLBACK_SUMMARY = {
   hero: { activeAlerts: 6, delta: "+3 vs last 24 h" },
@@ -297,60 +297,32 @@ function App() {
 
   return (
     <div className="glass-container">
-      <aside style={{ width: '64px', borderRight: '1px solid var(--glass-border)', padding: '20px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', alignItems: 'center' }}>
-          <div style={{ width: '42px', height: '42px', background: 'linear-gradient(135deg, #1f8a4c, #2fa866)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: '20px', boxShadow: '0 4px 10px rgba(31, 138, 76, 0.3)' }} title="SIDAS South India">🛡️</div>
+      <aside className="sidas-sidebar" aria-label="Primary Navigation">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', alignItems: 'center' }}>
+          <div style={{ width: '44px', height: '44px', background: 'linear-gradient(135deg, #1f8a4c, #16a34a)', borderRadius: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', boxShadow: '0 6px 14px rgba(31, 138, 76, 0.28)' }} title="SIDAS South India">
+            <ShieldCheck size={22} />
+          </div>
           <button
             onClick={() => setActiveNavTab('home')}
             title="Dashboard (Home)"
-            style={{
-              background: activeNavTab === 'home' ? 'var(--primary-accent-light)' : 'transparent',
-              border: 'none',
-              padding: '10px',
-              borderRadius: '12px',
-              color: activeNavTab === 'home' ? 'var(--primary-accent)' : '#64748b',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              transition: 'all 0.15s ease'
-            }}
+            aria-label="Dashboard Home"
+            className={`sidas-nav-btn ${activeNavTab === 'home' ? 'active' : ''}`}
           >
             <Home size={20}/>
           </button>
           <button
             onClick={() => setActiveNavTab('analytics')}
-            title="Analytics & Trends (ML Models)"
-            style={{
-              background: activeNavTab === 'analytics' ? 'var(--primary-accent-light)' : 'transparent',
-              border: 'none',
-              padding: '10px',
-              borderRadius: '12px',
-              color: activeNavTab === 'analytics' ? 'var(--primary-accent)' : '#64748b',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              transition: 'all 0.15s ease'
-            }}
+            title="Analytics & ML Simulator"
+            aria-label="Analytics and ML Models"
+            className={`sidas-nav-btn ${activeNavTab === 'analytics' ? 'active' : ''}`}
           >
             <BarChart2 size={20}/>
           </button>
           <button
             onClick={() => setActiveNavTab('directory')}
             title="Emergency Directory & Citizen SOS"
-            style={{
-              background: activeNavTab === 'directory' ? 'var(--primary-accent-light)' : 'transparent',
-              border: 'none',
-              padding: '10px',
-              borderRadius: '12px',
-              color: activeNavTab === 'directory' ? 'var(--primary-accent)' : '#64748b',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              transition: 'all 0.15s ease'
-            }}
+            aria-label="Emergency Directory and Citizen SOS"
+            className={`sidas-nav-btn ${activeNavTab === 'directory' ? 'active' : ''}`}
           >
             <Globe size={20}/>
           </button>
@@ -358,41 +330,35 @@ function App() {
         <button
           onClick={() => setActiveNavTab('settings')}
           title="Settings & Alert Preferences"
-          style={{
-            background: activeNavTab === 'settings' ? 'var(--primary-accent-light)' : 'transparent',
-            border: 'none',
-            color: activeNavTab === 'settings' ? 'var(--primary-accent)' : '#64748b',
-            cursor: 'pointer',
-            padding: '10px',
-            borderRadius: '12px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            transition: 'all 0.15s ease'
-          }}
+          aria-label="System Settings"
+          className={`sidas-nav-btn ${activeNavTab === 'settings' ? 'active' : ''}`}
         >
           <Settings size={20}/>
         </button>
       </aside>
 
-      <div style={{ flex: 1, padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-        <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+      <div className="sidas-main">
+        <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px', paddingBottom: '12px', borderBottom: '1px solid rgba(226, 232, 240, 0.7)' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 800 }}>South India Disaster <span style={{ color: '#1f8a4c' }}>Watch & Alert System</span></h1>
-              <span style={{ fontSize: '11px', background: '#e0f2fe', color: '#0369a1', padding: '2px 8px', borderRadius: '6px', fontWeight: 700 }}>SIDAS v2.0</span>
+              <h1 style={{ margin: 0, fontSize: '23px', fontWeight: 800, letterSpacing: '-0.02em' }}>South India Disaster <span style={{ color: '#1f8a4c' }}>Watch &amp; Alert System</span></h1>
+              <span style={{ fontSize: '11px', background: '#e0f2fe', color: '#0369a1', padding: '3px 9px', borderRadius: '999px', fontWeight: 700 }}>SIDAS v2.0</span>
               <span style={{
                 fontSize: '11px',
                 background: (isBackendLive || liveWeather?.isLive) ? '#dcfce7' : '#fef3c7',
                 color: (isBackendLive || liveWeather?.isLive) ? '#15803d' : '#92400e',
-                padding: '2px 8px',
-                borderRadius: '6px',
-                fontWeight: 700
+                padding: '3px 10px',
+                borderRadius: '999px',
+                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px'
               }}>
-                {liveWeather?.isLive ? `● Live Open-Meteo (${liveWeather.fetchedAt})` : isBackendLive ? '● Live API' : '○ Offline Fallback'}
+                <Radio size={12} />
+                {liveWeather?.isLive ? `Live Open-Meteo (${liveWeather.fetchedAt})` : isBackendLive ? 'Live API' : 'Offline Fallback'}
               </span>
             </div>
-            <span style={{ fontSize: '12px', color: '#64748b' }}>Telangana | Andhra Pradesh | Tamil Nadu | Kerala | Karnataka</span>
+            <span style={{ fontSize: '12px', color: '#64748b', display: 'block', marginTop: '3px' }}>Telangana • Andhra Pradesh • Tamil Nadu • Kerala • Karnataka</span>
           </div>
 
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -417,11 +383,11 @@ function App() {
               <Volume2 size={16}/> {sirenPlaying ? 'Siren Active!' : 'Test Siren'}
             </button>
 
-            <button onClick={() => setIsSosOpen(true)} style={{ background: '#dc2626', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '10px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              🚨 SOS Report
+            <button onClick={() => setIsSosOpen(true)} style={{ background: 'linear-gradient(135deg, #dc2626, #b91c1c)', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '10px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', boxShadow: '0 4px 12px rgba(220, 38, 38, 0.25)' }}>
+              <AlertOctagon size={15} /> SOS Report
             </button>
 
-            <select value={selectedState} onChange={e => setSelectedState(e.target.value)} style={{ padding: '8px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', fontWeight: 600 }}>
+            <select aria-label="Filter by State" value={selectedState} onChange={e => setSelectedState(e.target.value)} style={{ padding: '8px 10px', borderRadius: '10px', border: '1px solid #cbd5e1', background: '#fff', fontWeight: 600, fontSize: '12px', cursor: 'pointer' }}>
               <option value="All">All South States (5)</option>
               <option value="Telangana">Telangana</option>
               <option value="Andhra Pradesh">Andhra Pradesh</option>
@@ -430,7 +396,7 @@ function App() {
               <option value="Karnataka">Karnataka</option>
             </select>
 
-            <select value={language} onChange={e => setLanguage(e.target.value)} style={{ padding: '8px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', fontWeight: 600 }}>
+            <select aria-label="Select Language" value={language} onChange={e => setLanguage(e.target.value)} style={{ padding: '8px 10px', borderRadius: '10px', border: '1px solid #cbd5e1', background: '#fff', fontWeight: 600, fontSize: '12px', cursor: 'pointer' }}>
               <option value="en">English (EN)</option>
               <option value="te">తెలుగు (TE)</option>
               <option value="ta">தமிழ் (TA)</option>
@@ -442,24 +408,36 @@ function App() {
 
         {activeNavTab === 'home' && (
           <>
-            <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr 320px', gap: '20px' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                <div className="glass-card">
-                  <span style={{ fontSize: '13px', color: '#64748b' }}>Active Regional Alerts</span>
-                  <div style={{ fontSize: '44px', fontWeight: 800, margin: '6px 0' }}>{summary.hero.activeAlerts}</div>
+            <div className="sidas-dashboard-grid">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                <div className="glass-card kpi-card" style={{ borderLeft: '4px solid #1f8a4c' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748b' }}>Active Regional Alerts</span>
+                    <AlertTriangle size={16} color="#ea580c" />
+                  </div>
+                  <div className="mono-num" style={{ fontSize: '40px', fontWeight: 800, margin: '6px 0', lineHeight: 1 }}>{summary.hero.activeAlerts}</div>
                   <span className="delta-chip red">↑ {summary.hero.delta}</span>
                 </div>
-                <div className="glass-card">
-                  <span style={{ fontSize: '12px', color: '#64748b' }}>Red Alerts (Severe)</span>
-                  <div style={{ fontSize: '22px', fontWeight: 800, color: '#dc2626' }}>{summary.kpis.redAlerts.count}</div>
+                <div className="glass-card kpi-card" style={{ borderLeft: '4px solid #dc2626' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748b' }}>Red Alerts (Severe)</span>
+                    <AlertOctagon size={16} color="#dc2626" />
+                  </div>
+                  <div className="mono-num" style={{ fontSize: '24px', fontWeight: 800, color: '#dc2626', marginTop: '4px' }}>{summary.kpis.redAlerts.count}</div>
                 </div>
-                <div className="glass-card">
-                  <span style={{ fontSize: '12px', color: '#64748b' }}>Districts Under Watch</span>
-                  <div style={{ fontSize: '22px', fontWeight: 800 }}>{summary.kpis.districtsUnderWatch.count}</div>
+                <div className="glass-card kpi-card" style={{ borderLeft: '4px solid #d97706' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748b' }}>Districts Under Watch</span>
+                    <MapPin size={16} color="#d97706" />
+                  </div>
+                  <div className="mono-num" style={{ fontSize: '24px', fontWeight: 800, marginTop: '4px' }}>{summary.kpis.districtsUnderWatch.count}</div>
                 </div>
-                <div className="glass-card">
-                  <span style={{ fontSize: '12px', color: '#64748b' }}>Average 24h Rainfall</span>
-                  <div style={{ fontSize: '20px', fontWeight: 800, color: '#0369a1' }}>
+                <div className="glass-card kpi-card" style={{ borderLeft: '4px solid #0284c7' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748b' }}>Average 24h Rainfall</span>
+                    <CloudRain size={16} color="#0284c7" />
+                  </div>
+                  <div className="mono-num" style={{ fontSize: '22px', fontWeight: 800, color: '#0369a1', marginTop: '4px' }}>
                     {liveWeather?.isLive && liveWeather.avgRain24h !== null
                       ? `${liveWeather.avgRain24h} mm`
                       : summary.kpis.avgRainfall.value}
@@ -509,96 +487,66 @@ function App() {
                   </p>
                 </div>
                 
-                {/* Quick-Jump Section Navigation Bar for All 5 States (Ordered as in Attachment 1) */}
+                {/* Quick-Jump Section Navigation Bar for All 5 States */}
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                   <button
                     onClick={() => handleJumpToState('Kerala', 'section-kerala')}
+                    className="state-pill-btn"
                     style={{
-                      padding: '8px 14px',
-                      borderRadius: '10px',
                       border: selectedState === 'Kerala' ? '1px solid #059669' : '1px solid #cbd5e1',
                       background: selectedState === 'Kerala' ? '#059669' : '#fff',
-                      color: selectedState === 'Kerala' ? '#fff' : '#1e293b',
-                      fontWeight: 700,
-                      fontSize: '12px',
-                      cursor: 'pointer',
-                      boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
-                      transition: 'all 0.15s ease'
+                      color: selectedState === 'Kerala' ? '#fff' : '#1e293b'
                     }}
                   >
-                    🌊 Kerala River Basins
+                    <Waves size={14} /> Kerala River Basins
                   </button>
 
                   <button
                     onClick={() => handleJumpToState('Telangana', 'section-telangana')}
+                    className="state-pill-btn"
                     style={{
-                      padding: '8px 14px',
-                      borderRadius: '10px',
                       border: selectedState === 'Telangana' ? '1px solid #7c3aed' : '1px solid #cbd5e1',
                       background: selectedState === 'Telangana' ? '#7c3aed' : '#fff',
-                      color: selectedState === 'Telangana' ? '#fff' : '#1e293b',
-                      fontWeight: 700,
-                      fontSize: '12px',
-                      cursor: 'pointer',
-                      boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
-                      transition: 'all 0.15s ease'
+                      color: selectedState === 'Telangana' ? '#fff' : '#1e293b'
                     }}
                   >
-                    ⚡ Telangana Disaster Watch
+                    <Zap size={14} /> Telangana Disaster Watch
                   </button>
 
                   <button
                     onClick={() => handleJumpToState('Andhra Pradesh', 'section-andhra')}
+                    className="state-pill-btn"
                     style={{
-                      padding: '8px 14px',
-                      borderRadius: '10px',
                       border: selectedState === 'Andhra Pradesh' ? '1px solid #ea580c' : '1px solid #cbd5e1',
                       background: selectedState === 'Andhra Pradesh' ? '#ea580c' : '#fff',
-                      color: selectedState === 'Andhra Pradesh' ? '#fff' : '#1e293b',
-                      fontWeight: 700,
-                      fontSize: '12px',
-                      cursor: 'pointer',
-                      boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
-                      transition: 'all 0.15s ease'
+                      color: selectedState === 'Andhra Pradesh' ? '#fff' : '#1e293b'
                     }}
                   >
-                    🌀 Andhra Pradesh Delta & Cyclone
+                    <Wind size={14} /> Andhra Pradesh Delta &amp; Cyclone
                   </button>
 
                   <button
                     onClick={() => handleJumpToState('Karnataka', 'section-karnataka')}
+                    className="state-pill-btn"
                     style={{
-                      padding: '8px 14px',
-                      borderRadius: '10px',
                       border: selectedState === 'Karnataka' ? '1px solid #d97706' : '1px solid #cbd5e1',
                       background: selectedState === 'Karnataka' ? '#d97706' : '#fff',
-                      color: selectedState === 'Karnataka' ? '#fff' : '#1e293b',
-                      fontWeight: 700,
-                      fontSize: '12px',
-                      cursor: 'pointer',
-                      boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
-                      transition: 'all 0.15s ease'
+                      color: selectedState === 'Karnataka' ? '#fff' : '#1e293b'
                     }}
                   >
-                    ⛰️ Karnataka Reservoir & Ghats
+                    <Mountain size={14} /> Karnataka Reservoir &amp; Ghats
                   </button>
 
                   <button
                     onClick={() => handleJumpToState('Tamil Nadu', 'section-tamilnadu')}
+                    className="state-pill-btn"
                     style={{
-                      padding: '8px 14px',
-                      borderRadius: '10px',
                       border: selectedState === 'Tamil Nadu' ? '1px solid #0284c7' : '1px solid #cbd5e1',
                       background: selectedState === 'Tamil Nadu' ? '#0284c7' : '#fff',
-                      color: selectedState === 'Tamil Nadu' ? '#fff' : '#1e293b',
-                      fontWeight: 700,
-                      fontSize: '12px',
-                      cursor: 'pointer',
-                      boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
-                      transition: 'all 0.15s ease'
+                      color: selectedState === 'Tamil Nadu' ? '#fff' : '#1e293b'
                     }}
                   >
-                    🌧️ Tamil Nadu Monsoon & Delta
+                    <CloudRain size={14} /> Tamil Nadu Monsoon &amp; Delta
                   </button>
                 </div>
               </div>

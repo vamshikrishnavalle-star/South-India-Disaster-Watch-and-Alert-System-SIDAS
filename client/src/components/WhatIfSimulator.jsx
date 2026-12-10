@@ -174,7 +174,7 @@ export default function WhatIfSimulator() {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: '24px', alignItems: 'center' }}>
+      <div className="sidas-sim-grid">
         {/* Sliders */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div>

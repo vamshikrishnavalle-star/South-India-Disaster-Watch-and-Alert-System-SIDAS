@@ -282,8 +282,8 @@ export default function EmergencyDirectoryView({ onOpenSos, sosRefreshKey = 0 })
         </div>
       </div>
 
-      {/* Main Grid: Directory Contacts (Left 2 cols) & Citizen SOS Feed (Right 1 col) */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 380px', gap: '24px' }}>
+      {/* Main Grid: Directory Contacts (Left) & Citizen SOS Feed (Right) */}
+      <div className="sidas-directory-grid">
         {/* Left Column: Direct Helplines Switchboard */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
