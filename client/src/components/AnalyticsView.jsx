@@ -1,6 +1,7 @@
 // client/src/components/AnalyticsView.jsx
 import React, { useState } from 'react';
 import { BarChart2, ShieldCheck, Database, TrendingUp, Cpu, Activity, AlertTriangle, Layers, Award } from 'lucide-react';
+import WhatIfSimulator from './WhatIfSimulator';
 
 const MODEL_BENCHMARKS = [
   {
@@ -254,6 +255,46 @@ export const AnalyticsView = () => {
 
         <div style={{ marginTop: '20px', padding: '12px 16px', background: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '12px', color: '#475569' }}>
           <strong>Primary Operational Hazards Tracked:</strong> {activeModel.primary_hazards}
+        </div>
+      </div>
+
+      {/* Interactive What-If Risk Simulator */}
+      <WhatIfSimulator />
+
+      {/* Verified Real-Data Holdout Audit (Kerala CWC 2019-2024) */}
+      <div className="glass-card" style={{ padding: '20px', borderLeft: '4px solid #0284c7' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
+          <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Database size={18} color="#0284c7" /> Verified Historical Holdout Audit (Kerala CWC 2019–2024)
+          </h3>
+          <span style={{ fontSize: '11px', background: '#e0f2fe', color: '#0369a1', padding: '3px 10px', borderRadius: '10px', fontWeight: 700 }}>
+            Real Gauge Observations (23 Danger / 40 Warning Events)
+          </span>
+        </div>
+        <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: '#475569' }}>
+          Metrics below are from actual out-of-sample holdout testing (2019–2024) on Central Water Commission river-level records (Pathanamthitta &amp; Kottayam). The 4 other state Random Forest scorers above are trained on 2,000 synthetic threshold-derived samples.
+        </p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
+          <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+            <div style={{ fontSize: '11px', color: '#64748b' }}>Danger Logistic Regression</div>
+            <div style={{ fontSize: '18px', fontWeight: 800, color: '#0f172a' }}>ROC-AUC 0.9276</div>
+            <div style={{ fontSize: '11px', color: '#15803d', fontWeight: 700 }}>PR-AUC 0.2885 • 14/23 Events Caught</div>
+          </div>
+          <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+            <div style={{ fontSize: '11px', color: '#64748b' }}>Danger Gradient Boosting</div>
+            <div style={{ fontSize: '18px', fontWeight: 800, color: '#0f172a' }}>Precision 41.07%</div>
+            <div style={{ fontSize: '11px', color: '#0369a1', fontWeight: 700 }}>5.5 False Alarms/Yr • 10/23 Caught</div>
+          </div>
+          <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+            <div style={{ fontSize: '11px', color: '#64748b' }}>Warning Logistic Regression</div>
+            <div style={{ fontSize: '18px', fontWeight: 800, color: '#0f172a' }}>ROC-AUC 0.9220</div>
+            <div style={{ fontSize: '11px', color: '#15803d', fontWeight: 700 }}>PR-AUC 0.4266 • 26/40 Events Caught</div>
+          </div>
+          <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+            <div style={{ fontSize: '11px', color: '#64748b' }}>Pooled Danger Threshold (0.936)</div>
+            <div style={{ fontSize: '18px', fontWeight: 800, color: '#0f172a' }}>91.3% Event Recall</div>
+            <div style={{ fontSize: '11px', color: '#475569', fontWeight: 700 }}>21/23 Events • 12.5% Day Precision</div>
+          </div>
         </div>
       </div>
 

@@ -1,6 +1,6 @@
 // client/src/components/EmergencyDirectoryView.jsx
-import React, { useState } from 'react';
-import { Phone, Shield, Radio, Search, AlertOctagon, CheckCircle2, Clock, MapPin, Users, HeartHandshake, ExternalLink, HelpCircle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Phone, Shield, Radio, Search, AlertOctagon, Clock, MapPin, Users, Tent, RefreshCw } from 'lucide-react';
 
 const EMERGENCY_CONTACTS = [
   // Telangana
@@ -97,10 +97,63 @@ const CITIZEN_SOS_FEED = [
   }
 ];
 
-export default function EmergencyDirectoryView({ onOpenSos }) {
+const RELIEF_CAMPS = [
+  { id: 'rc-1', state: 'Telangana', district: 'Hyderabad', name: 'GHMC Amberpet Community Relief Hall', capacity: '450 beds', status: 'Standby Ready', lat: 17.3912, lng: 78.5162 },
+  { id: 'rc-2', state: 'Telangana', district: 'Bhadradri Kothagudem', name: 'Bhadrachalam Govt High School Camp', capacity: '600 beds', status: 'Active Watch', lat: 17.6688, lng: 80.8936 },
+  { id: 'rc-3', state: 'Andhra Pradesh', district: 'NTR (Vijayawada)', name: 'Indira Gandhi Municipal Stadium Shelter', capacity: '1,200 beds', status: 'Active Ready', lat: 16.5062, lng: 80.6480 },
+  { id: 'rc-4', state: 'Andhra Pradesh', district: 'Visakhapatnam', name: 'MVP Colony Cyclone Shelter #4', capacity: '800 beds', status: 'Cyclone Ready', lat: 17.7110, lng: 83.3100 },
+  { id: 'rc-5', state: 'Karnataka', district: 'Bengaluru Urban', name: 'Bellandur BBMP Relief Hub', capacity: '350 beds', status: 'Standby Ready', lat: 12.9279, lng: 77.6762 },
+  { id: 'rc-6', state: 'Karnataka', district: 'Kodagu', name: 'Madikeri Taluk Office Relief Center', capacity: '500 beds', status: 'Active Watch', lat: 12.4244, lng: 75.7382 },
+  { id: 'rc-7', state: 'Tamil Nadu', district: 'Chennai', name: 'Velachery GCC Relief School', capacity: '700 beds', status: 'Standby Ready', lat: 12.9815, lng: 80.2180 },
+  { id: 'rc-8', state: 'Kerala', district: 'Wayanad', name: 'Meppadi St. Joseph Relief Camp', capacity: '550 beds', status: 'Active Operations', lat: 11.5554, lng: 76.1353 }
+];
+
+export default function EmergencyDirectoryView({ onOpenSos, sosRefreshKey = 0 }) {
   const [selectedState, setSelectedState] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [filterType, setFilterType] = useState('All');
+  const [liveFeed, setLiveFeed] = useState(CITIZEN_SOS_FEED);
+  const [isFeedLive, setIsFeedLive] = useState(false);
+
+  const loadReports = async () => {
+    const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+    const endpoints = [
+      ...(apiBase ? [`${apiBase}/api/v1/reports?state=${selectedState}`] : []),
+      `/api/v1/reports?state=${selectedState}`,
+      `http://localhost:5000/api/v1/reports?state=${selectedState}`
+    ];
+    for (const url of endpoints) {
+      try {
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success && Array.isArray(data.reports) && data.reports.length > 0) {
+            const mapped = data.reports.map(r => ({
+              id: r.id,
+              state: r.state || 'Telangana',
+              district: r.district || 'Unknown District',
+              type: r.type || 'Citizen SOS',
+              people: 1,
+              priority: 'High',
+              status: r.status || 'PENDING_VERIFICATION',
+              time: r.created_at ? new Date(r.created_at).toLocaleString() : 'Just now',
+              details: r.description || 'Emergency assistance requested.',
+              contact: r.reporter_name ? `Reporter: ${r.reporter_name}` : 'Verified Citizen'
+            }));
+            setLiveFeed(mapped);
+            setIsFeedLive(true);
+            return;
+          }
+        }
+      } catch (_) {}
+    }
+    setLiveFeed(CITIZEN_SOS_FEED);
+    setIsFeedLive(false);
+  };
+
+  useEffect(() => {
+    loadReports();
+  }, [selectedState, sosRefreshKey]);
 
   const filteredContacts = EMERGENCY_CONTACTS.filter(contact => {
     const matchesState = selectedState === 'All' || contact.state === selectedState;
@@ -113,8 +166,12 @@ export default function EmergencyDirectoryView({ onOpenSos }) {
     return matchesState && matchesSearch && matchesType;
   });
 
-  const filteredFeed = CITIZEN_SOS_FEED.filter(item => {
+  const filteredFeed = liveFeed.filter(item => {
     return selectedState === 'All' || item.state === selectedState;
+  });
+
+  const filteredShelters = RELIEF_CAMPS.filter(camp => {
+    return selectedState === 'All' || camp.state === selectedState;
   });
 
   return (
@@ -316,6 +373,35 @@ export default function EmergencyDirectoryView({ onOpenSos }) {
             ))}
           </div>
 
+          {/* Relief Camps & Evacuation Shelters */}
+          <div style={{ marginTop: '8px', background: '#fff', borderRadius: '12px', padding: '16px', border: '1px solid #e2e8f0' }}>
+            <h4 style={{ margin: '0 0 12px 0', fontSize: '15px', fontWeight: 800, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Tent size={18} color="#1f8a4c" /> Relief Camps &amp; Evacuation Shelters ({filteredShelters.length})
+            </h4>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '10px' }}>
+              {filteredShelters.map((camp) => (
+                <div key={camp.id} style={{ padding: '12px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', fontWeight: 700, color: '#0369a1', marginBottom: '4px' }}>
+                    <span>{camp.state} • {camp.district}</span>
+                    <span style={{ color: '#15803d' }}>{camp.status}</span>
+                  </div>
+                  <div style={{ fontSize: '13px', fontWeight: 800, color: '#0f172a', marginBottom: '4px' }}>{camp.name}</div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px', color: '#475569' }}>
+                    <span>Capacity: <strong>{camp.capacity}</strong></span>
+                    <a
+                      href={`https://www.google.com/maps/dir/?api=1&destination=${camp.lat},${camp.lng}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{ color: '#1f8a4c', fontWeight: 700, textDecoration: 'none' }}
+                    >
+                      Directions →
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
           {/* Quick Disaster Response Protocols */}
           <div style={{ marginTop: '12px', background: '#f8fafc', borderRadius: '12px', padding: '16px', border: '1px solid #e2e8f0' }}>
             <h4 style={{ margin: '0 0 10px 0', fontSize: '14px', fontWeight: 800, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -344,9 +430,21 @@ export default function EmergencyDirectoryView({ onOpenSos }) {
             <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 800, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Users size={18} color="#dc2626" /> Live Citizen SOS Feed
             </h3>
-            <span style={{ fontSize: '11px', background: '#fee2e2', color: '#991b1b', padding: '2px 8px', borderRadius: '10px', fontWeight: 700 }}>
-              Live Triage
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span style={{
+                fontSize: '10px',
+                background: isFeedLive ? '#dcfce7' : '#fee2e2',
+                color: isFeedLive ? '#15803d' : '#991b1b',
+                padding: '2px 8px',
+                borderRadius: '10px',
+                fontWeight: 700
+              }}>
+                {isFeedLive ? 'Live Supabase' : 'Sample Triage'}
+              </span>
+              <button onClick={loadReports} title="Refresh SOS Feed" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748b', display: 'flex' }}>
+                <RefreshCw size={14} />
+              </button>
+            </div>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>

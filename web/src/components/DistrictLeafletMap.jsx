@@ -1,7 +1,28 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Circle } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
+import { fetchRainViewerLatestTileUrl } from '../services/liveWeather';
+
+const RELIEF_SHELTERS = [
+  { id: 'sh-ts-1', state: 'Telangana', name: 'GHMC Amberpet Relief Center', capacity: 450, lat: 17.3912, lng: 78.5162 },
+  { id: 'sh-ts-2', state: 'Telangana', name: 'Bhadrachalam Govt High School Camp', capacity: 600, lat: 17.6688, lng: 80.8936 },
+  { id: 'sh-ap-1', state: 'Andhra Pradesh', name: 'Vijayawada Indira Gandhi Stadium Camp', capacity: 1200, lat: 16.5062, lng: 80.6480 },
+  { id: 'sh-ap-2', state: 'Andhra Pradesh', name: 'Visakhapatnam Cyclone Shelter #4', capacity: 800, lat: 17.7110, lng: 83.3100 },
+  { id: 'sh-ka-1', state: 'Karnataka', name: 'BBMP Bellandur Community Shelter', capacity: 350, lat: 12.9279, lng: 77.6762 },
+  { id: 'sh-ka-2', state: 'Karnataka', name: 'Madikeri District Relief Hub', capacity: 500, lat: 12.4244, lng: 75.7382 },
+  { id: 'sh-tn-1', state: 'Tamil Nadu', name: 'Velachery GCC Relief School', capacity: 700, lat: 12.9815, lng: 80.2180 },
+  { id: 'sh-kl-1', state: 'Kerala', name: 'Meppadi St. Joseph Relief Camp', capacity: 550, lat: 11.5554, lng: 76.1353 },
+  { id: 'sh-kl-2', state: 'Kerala', name: 'Kozhencherry Parish Flood Shelter', capacity: 420, lat: 9.3350, lng: 76.7150 }
+];
+
+const shelterIcon = L.divIcon({
+  className: 'shelter-leaflet-marker',
+  html: `<div style="background:#0284c7;color:#fff;width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);">🏕️</div>`,
+  iconSize: [22, 22],
+  iconAnchor: [11, 11],
+  popupAnchor: [0, -11]
+});
 
 // Custom high-contrast SVG divIcons for crisp rendering without external CDN image latency
 const createPulsingIcon = (color) => {
@@ -41,6 +62,16 @@ const getCircleColor = (severity) => {
 const DistrictLeafletMap = ({ alerts = [], onSelectAlert }) => {
   // Center centered on South India (encompassing TS, AP, TN, Kerala)
   const mapCenter = [14.2, 78.8];
+  const [showRadar, setShowRadar] = useState(false);
+  const [showShelters, setShowShelters] = useState(true);
+  const [radarUrl, setRadarUrl] = useState(null);
+
+  useEffect(() => {
+    if (!showRadar || radarUrl) return;
+    fetchRainViewerLatestTileUrl().then((url) => {
+      if (url) setRadarUrl(url);
+    });
+  }, [showRadar, radarUrl]);
 
   return (
     <div className="glass-card" style={{ height: '540px', width: '100%', borderRadius: '20px', overflow: 'hidden', padding: '0', position: 'relative' }}>
@@ -54,6 +85,35 @@ const DistrictLeafletMap = ({ alerts = [], onSelectAlert }) => {
           }
         `}
       </style>
+
+      {/* Floating Overlay Controls */}
+      <div style={{ position: 'absolute', top: '12px', right: '12px', zIndex: 1000, display: 'flex', gap: '6px' }}>
+        <button
+          onClick={() => setShowRadar(v => !v)}
+          style={{
+            padding: '6px 10px', borderRadius: '8px', fontSize: '11px', fontWeight: 700, cursor: 'pointer',
+            border: '1px solid ' + (showRadar ? '#0284c7' : '#cbd5e1'),
+            background: showRadar ? '#0284c7' : 'rgba(255,255,255,0.92)',
+            color: showRadar ? '#fff' : '#0f172a',
+            boxShadow: '0 2px 6px rgba(0,0,0,0.12)'
+          }}
+        >
+          🌧️ {showRadar ? 'Rain Radar ON' : 'Live Rain Radar'}
+        </button>
+        <button
+          onClick={() => setShowShelters(v => !v)}
+          style={{
+            padding: '6px 10px', borderRadius: '8px', fontSize: '11px', fontWeight: 700, cursor: 'pointer',
+            border: '1px solid ' + (showShelters ? '#1f8a4c' : '#cbd5e1'),
+            background: showShelters ? '#1f8a4c' : 'rgba(255,255,255,0.92)',
+            color: showShelters ? '#fff' : '#0f172a',
+            boxShadow: '0 2px 6px rgba(0,0,0,0.12)'
+          }}
+        >
+          🏕️ {showShelters ? 'Shelters ON' : 'Show Shelters'}
+        </button>
+      </div>
+
       <MapContainer
         center={mapCenter}
         zoom={6}
@@ -65,6 +125,41 @@ const DistrictLeafletMap = ({ alerts = [], onSelectAlert }) => {
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           maxZoom={19}
         />
+
+        {showRadar && radarUrl && (
+          <TileLayer
+            attribution='&copy; <a href="https://www.rainviewer.com/">RainViewer</a>'
+            url={radarUrl}
+            opacity={0.55}
+            zIndex={400}
+          />
+        )}
+
+        {showShelters && RELIEF_SHELTERS.map((sh) => (
+          <Marker key={sh.id} position={[sh.lat, sh.lng]} icon={shelterIcon}>
+            <Popup>
+              <div style={{ minWidth: '180px', fontFamily: 'system-ui, sans-serif' }}>
+                <div style={{ fontSize: '10px', fontWeight: 800, color: '#0284c7', textTransform: 'uppercase' }}>
+                  🏕️ Relief Shelter ({sh.state})
+                </div>
+                <div style={{ fontWeight: 700, fontSize: '13px', color: '#0f172a', margin: '3px 0' }}>
+                  {sh.name}
+                </div>
+                <div style={{ fontSize: '11px', color: '#475569', marginBottom: '6px' }}>
+                  Capacity: <strong>{sh.capacity} citizens</strong>
+                </div>
+                <a
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${sh.lat},${sh.lng}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ display: 'inline-block', fontSize: '11px', fontWeight: 700, color: '#1f8a4c', textDecoration: 'none' }}
+                >
+                  Open Directions →
+                </a>
+              </div>
+            </Popup>
+          </Marker>
+        ))}
 
         {alerts.map((a) => {
           if (!a.latitude || !a.longitude) return null;

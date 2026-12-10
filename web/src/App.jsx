@@ -12,6 +12,8 @@ import KarnatakaDisasterSection from './components/KarnatakaDisasterSection';
 import TamilNaduDisasterSection from './components/TamilNaduDisasterSection';
 import AnalyticsView from './components/AnalyticsView';
 import EmergencyDirectoryView from './components/EmergencyDirectoryView';
+import SettingsView from './components/SettingsView';
+import { fetchLiveRegionalWeather } from './services/liveWeather';
 import { Home, BarChart2, Globe, Settings, Volume2, AlertTriangle, ShieldCheck } from 'lucide-react';
 
 const FALLBACK_SUMMARY = {
@@ -145,7 +147,7 @@ const FALLBACK_HELPLINES = [
 ];
 
 function App() {
-  const [activeNavTab, setActiveNavTab] = useState('home'); // 'home' | 'analytics' | 'directory'
+  const [activeNavTab, setActiveNavTab] = useState('home'); // 'home' | 'analytics' | 'directory' | 'settings'
   const [selectedState, setSelectedState] = useState('All');
   const [language, setLanguage] = useState('en');
   const [mapMode, setMapMode] = useState('leaflet');
@@ -155,6 +157,9 @@ function App() {
   const [selectedAlert, setSelectedAlert] = useState(null);
   const [isSosOpen, setIsSosOpen] = useState(false);
   const [sirenPlaying, setSirenPlaying] = useState(false);
+  const [liveWeather, setLiveWeather] = useState(null);
+  const [isBackendLive, setIsBackendLive] = useState(false);
+  const [sosRefreshKey, setSosRefreshKey] = useState(0);
 
   // Synthesized Web Audio Siren for Red Alerts
   const triggerAudioSiren = () => {
@@ -223,7 +228,9 @@ function App() {
         const sData = await fetchEndpoint(`/api/v1/summary?state=${selectedState}`);
         if (sData && sData.success) {
           setSummary(sData);
+          setIsBackendLive(true);
         } else {
+          setIsBackendLive(false);
           // Dynamic filter on fallback
           if (selectedState === 'All') {
             setSummary(FALLBACK_SUMMARY);
@@ -240,6 +247,10 @@ function App() {
             });
           }
         }
+
+        fetchLiveRegionalWeather(selectedState).then((w) => {
+          if (w && w.isLive) setLiveWeather(w);
+        }).catch(() => {});
 
         const aData = await fetchEndpoint(`/api/v1/alerts?state=${selectedState}`);
         if (aData && aData.alerts && aData.alerts.length > 0) {
@@ -345,12 +356,20 @@ function App() {
           </button>
         </div>
         <button
-          onClick={() => {
-            const nextLang = language === 'en' ? 'te' : language === 'te' ? 'ta' : language === 'ta' ? 'kn' : language === 'kn' ? 'ml' : 'en';
-            setLanguage(nextLang);
+          onClick={() => setActiveNavTab('settings')}
+          title="Settings & Alert Preferences"
+          style={{
+            background: activeNavTab === 'settings' ? 'var(--primary-accent-light)' : 'transparent',
+            border: 'none',
+            color: activeNavTab === 'settings' ? 'var(--primary-accent)' : '#64748b',
+            cursor: 'pointer',
+            padding: '10px',
+            borderRadius: '12px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            transition: 'all 0.15s ease'
           }}
-          title={`Cycle Regional Language (${language.toUpperCase()})`}
-          style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', padding: '10px', borderRadius: '12px' }}
         >
           <Settings size={20}/>
         </button>
@@ -359,9 +378,19 @@ function App() {
       <div style={{ flex: 1, padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
         <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 800 }}>South India Disaster <span style={{ color: '#1f8a4c' }}>Watch & Alert System</span></h1>
               <span style={{ fontSize: '11px', background: '#e0f2fe', color: '#0369a1', padding: '2px 8px', borderRadius: '6px', fontWeight: 700 }}>SIDAS v2.0</span>
+              <span style={{
+                fontSize: '11px',
+                background: (isBackendLive || liveWeather?.isLive) ? '#dcfce7' : '#fef3c7',
+                color: (isBackendLive || liveWeather?.isLive) ? '#15803d' : '#92400e',
+                padding: '2px 8px',
+                borderRadius: '6px',
+                fontWeight: 700
+              }}>
+                {liveWeather?.isLive ? `● Live Open-Meteo (${liveWeather.fetchedAt})` : isBackendLive ? '● Live API' : '○ Offline Fallback'}
+              </span>
             </div>
             <span style={{ fontSize: '12px', color: '#64748b' }}>Telangana | Andhra Pradesh | Tamil Nadu | Kerala | Karnataka</span>
           </div>
@@ -430,7 +459,14 @@ function App() {
                 </div>
                 <div className="glass-card">
                   <span style={{ fontSize: '12px', color: '#64748b' }}>Average 24h Rainfall</span>
-                  <div style={{ fontSize: '20px', fontWeight: 800, color: '#0369a1' }}>{summary.kpis.avgRainfall.value}</div>
+                  <div style={{ fontSize: '20px', fontWeight: 800, color: '#0369a1' }}>
+                    {liveWeather?.isLive && liveWeather.avgRain24h !== null
+                      ? `${liveWeather.avgRain24h} mm`
+                      : summary.kpis.avgRainfall.value}
+                  </div>
+                  {liveWeather?.isLive && (
+                    <span style={{ fontSize: '10px', color: '#15803d', fontWeight: 700 }}>Live Open-Meteo Avg</span>
+                  )}
                 </div>
               </div>
 
@@ -608,12 +644,26 @@ function App() {
         )}
 
         {activeNavTab === 'directory' && (
-          <EmergencyDirectoryView onOpenSos={() => setIsSosOpen(true)} />
+          <EmergencyDirectoryView onOpenSos={() => setIsSosOpen(true)} sosRefreshKey={sosRefreshKey} />
+        )}
+
+        {activeNavTab === 'settings' && (
+          <SettingsView
+            language={language}
+            setLanguage={setLanguage}
+            triggerAudioSiren={triggerAudioSiren}
+            sirenPlaying={sirenPlaying}
+          />
         )}
       </div>
 
       <AlertDetailDrawer alert={selectedAlert} language={language} onClose={() => setSelectedAlert(null)} helplines={helplines} />
-      <ReportSOSModal isOpen={isSosOpen} onClose={() => setIsSosOpen(false)} selectedState={selectedState} />
+      <ReportSOSModal
+        isOpen={isSosOpen}
+        onClose={() => setIsSosOpen(false)}
+        selectedState={selectedState}
+        onSubmitted={() => setSosRefreshKey(k => k + 1)}
+      />
     </div>
   );
 }
