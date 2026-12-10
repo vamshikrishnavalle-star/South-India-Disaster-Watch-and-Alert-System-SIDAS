@@ -14,7 +14,7 @@ import AnalyticsView from './components/AnalyticsView';
 import EmergencyDirectoryView from './components/EmergencyDirectoryView';
 import SettingsView from './components/SettingsView';
 import { fetchLiveRegionalWeather } from './services/liveWeather';
-import { Home, BarChart2, Globe, Settings, Volume2, AlertTriangle, ShieldCheck, AlertOctagon, MapPin, CloudRain, Waves, Zap, Wind, Mountain, Radio } from 'lucide-react';
+import { Home, BarChart2, Globe, Settings, Volume2, AlertTriangle, ShieldCheck, AlertOctagon, MapPin, CloudRain, Waves, Zap, Wind, Mountain, Radio, Sun, Moon } from 'lucide-react';
 
 const FALLBACK_SUMMARY = {
   hero: { activeAlerts: 6, delta: "+3 vs last 24 h" },
@@ -160,6 +160,11 @@ function App() {
   const [liveWeather, setLiveWeather] = useState(null);
   const [isBackendLive, setIsBackendLive] = useState(false);
   const [sosRefreshKey, setSosRefreshKey] = useState(0);
+  const [theme, setTheme] = useState('light');
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
 
   // Synthesized Web Audio Siren for Red Alerts
   const triggerAudioSiren = () => {
@@ -327,26 +332,38 @@ function App() {
             <Globe size={20}/>
           </button>
         </div>
-        <button
-          onClick={() => setActiveNavTab('settings')}
-          title="Settings & Alert Preferences"
-          aria-label="System Settings"
-          className={`sidas-nav-btn ${activeNavTab === 'settings' ? 'active' : ''}`}
-        >
-          <Settings size={20}/>
-        </button>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'center' }}>
+          <button
+            onClick={() => setTheme(t => (t === 'light' ? 'dark' : 'light'))}
+            title={theme === 'light' ? 'Switch to Obsidian Dark Mode' : 'Switch to Executive Light Mode'}
+            aria-label="Toggle Color Theme"
+            className="sidas-nav-btn"
+          >
+            {theme === 'light' ? <Moon size={19}/> : <Sun size={19}/>}
+          </button>
+          <button
+            onClick={() => setActiveNavTab('settings')}
+            title="Settings & Alert Preferences"
+            aria-label="System Settings"
+            className={`sidas-nav-btn ${activeNavTab === 'settings' ? 'active' : ''}`}
+          >
+            <Settings size={20}/>
+          </button>
+        </div>
       </aside>
 
       <div className="sidas-main">
-        <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px', paddingBottom: '12px', borderBottom: '1px solid rgba(226, 232, 240, 0.7)' }}>
+        <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px', paddingBottom: '16px', borderBottom: '1px solid var(--border-subtle)' }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <h1 style={{ margin: 0, fontSize: '23px', fontWeight: 800, letterSpacing: '-0.02em' }}>South India Disaster <span style={{ color: '#1f8a4c' }}>Watch &amp; Alert System</span></h1>
-              <span style={{ fontSize: '11px', background: '#e0f2fe', color: '#0369a1', padding: '3px 9px', borderRadius: '999px', fontWeight: 700 }}>SIDAS v2.0</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              <h1 style={{ margin: 0, fontSize: '25px', fontWeight: 800, color: 'var(--text-main)' }}>
+                South India Disaster <span style={{ color: '#10b981' }}>Command Center</span>
+              </h1>
+              <span className="mono-num" style={{ fontSize: '11px', background: 'rgba(14, 165, 233, 0.14)', color: '#0284c7', padding: '3px 10px', borderRadius: '999px', fontWeight: 700 }}>SIDAS v2.0</span>
               <span style={{
                 fontSize: '11px',
-                background: (isBackendLive || liveWeather?.isLive) ? '#dcfce7' : '#fef3c7',
-                color: (isBackendLive || liveWeather?.isLive) ? '#15803d' : '#92400e',
+                background: (isBackendLive || liveWeather?.isLive) ? 'rgba(16, 185, 129, 0.14)' : 'rgba(245, 158, 11, 0.14)',
+                color: (isBackendLive || liveWeather?.isLive) ? '#059669' : '#b45309',
                 padding: '3px 10px',
                 borderRadius: '999px',
                 fontWeight: 700,
@@ -358,16 +375,28 @@ function App() {
                 {liveWeather?.isLive ? `Live Open-Meteo (${liveWeather.fetchedAt})` : isBackendLive ? 'Live API' : 'Offline Fallback'}
               </span>
             </div>
-            <span style={{ fontSize: '12px', color: '#64748b', display: 'block', marginTop: '3px' }}>Telangana • Andhra Pradesh • Tamil Nadu • Kerala • Karnataka</span>
+            <span style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginTop: '4px', fontWeight: 500 }}>
+              Telangana • Andhra Pradesh • Tamil Nadu • Kerala • Karnataka
+            </span>
           </div>
 
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+            <button
+              onClick={() => setTheme(t => (t === 'light' ? 'dark' : 'light'))}
+              className="sidas-control-select"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+              title="Toggle Executive Light / Obsidian Dark Theme"
+            >
+              {theme === 'light' ? <Moon size={14}/> : <Sun size={14}/>}
+              {theme === 'light' ? 'Dark' : 'Light'}
+            </button>
+
             <button 
               onClick={triggerAudioSiren}
               style={{
-                background: sirenPlaying ? '#991b1b' : '#fef2f2',
+                background: sirenPlaying ? '#991b1b' : 'rgba(220, 38, 38, 0.1)',
                 color: sirenPlaying ? '#fff' : '#dc2626',
-                border: '1px solid #fecaca',
+                border: '1px solid rgba(220, 38, 38, 0.25)',
                 padding: '8px 12px',
                 borderRadius: '10px',
                 fontWeight: 700,
@@ -383,11 +412,11 @@ function App() {
               <Volume2 size={16}/> {sirenPlaying ? 'Siren Active!' : 'Test Siren'}
             </button>
 
-            <button onClick={() => setIsSosOpen(true)} style={{ background: 'linear-gradient(135deg, #dc2626, #b91c1c)', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '10px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', boxShadow: '0 4px 12px rgba(220, 38, 38, 0.25)' }}>
+            <button onClick={() => setIsSosOpen(true)} style={{ background: 'linear-gradient(135deg, #dc2626, #b91c1c)', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '10px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', boxShadow: '0 4px 12px rgba(220, 38, 38, 0.28)' }}>
               <AlertOctagon size={15} /> SOS Report
             </button>
 
-            <select aria-label="Filter by State" value={selectedState} onChange={e => setSelectedState(e.target.value)} style={{ padding: '8px 10px', borderRadius: '10px', border: '1px solid #cbd5e1', background: '#fff', fontWeight: 600, fontSize: '12px', cursor: 'pointer' }}>
+            <select aria-label="Filter by State" value={selectedState} onChange={e => setSelectedState(e.target.value)} className="sidas-control-select">
               <option value="All">All South States (5)</option>
               <option value="Telangana">Telangana</option>
               <option value="Andhra Pradesh">Andhra Pradesh</option>
@@ -396,7 +425,7 @@ function App() {
               <option value="Karnataka">Karnataka</option>
             </select>
 
-            <select aria-label="Select Language" value={language} onChange={e => setLanguage(e.target.value)} style={{ padding: '8px 10px', borderRadius: '10px', border: '1px solid #cbd5e1', background: '#fff', fontWeight: 600, fontSize: '12px', cursor: 'pointer' }}>
+            <select aria-label="Select Language" value={language} onChange={e => setLanguage(e.target.value)} className="sidas-control-select">
               <option value="en">English (EN)</option>
               <option value="te">తెలుగు (TE)</option>
               <option value="ta">தமிழ் (TA)</option>
@@ -408,45 +437,61 @@ function App() {
 
         {activeNavTab === 'home' && (
           <>
-            <div className="sidas-dashboard-grid">
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                <div className="glass-card kpi-card" style={{ borderLeft: '4px solid #1f8a4c' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748b' }}>Active Regional Alerts</span>
-                    <AlertTriangle size={16} color="#ea580c" />
-                  </div>
-                  <div className="mono-num" style={{ fontSize: '40px', fontWeight: 800, margin: '6px 0', lineHeight: 1 }}>{summary.hero.activeAlerts}</div>
+            {/* Top Executive 4-Card KPI Strip */}
+            <div className="sidas-kpi-strip">
+              <div className="glass-card kpi-card" style={{ borderTop: '3px solid #10b981' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)' }}>Active Regional Alerts</span>
+                  <AlertTriangle size={16} color="#ea580c" />
+                </div>
+                <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '8px' }}>
+                  <div className="mono-num" style={{ fontSize: '34px', fontWeight: 800, lineHeight: 1.1 }}>{summary.hero.activeAlerts}</div>
                   <span className="delta-chip red">↑ {summary.hero.delta}</span>
                 </div>
-                <div className="glass-card kpi-card" style={{ borderLeft: '4px solid #dc2626' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748b' }}>Red Alerts (Severe)</span>
-                    <AlertOctagon size={16} color="#dc2626" />
-                  </div>
-                  <div className="mono-num" style={{ fontSize: '24px', fontWeight: 800, color: '#dc2626', marginTop: '4px' }}>{summary.kpis.redAlerts.count}</div>
+              </div>
+
+              <div className="glass-card kpi-card" style={{ borderTop: '3px solid #dc2626' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)' }}>Red Alerts (Severe)</span>
+                  <AlertOctagon size={16} color="#dc2626" />
                 </div>
-                <div className="glass-card kpi-card" style={{ borderLeft: '4px solid #d97706' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748b' }}>Districts Under Watch</span>
-                    <MapPin size={16} color="#d97706" />
-                  </div>
-                  <div className="mono-num" style={{ fontSize: '24px', fontWeight: 800, marginTop: '4px' }}>{summary.kpis.districtsUnderWatch.count}</div>
+                <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
+                  <div className="mono-num" style={{ fontSize: '32px', fontWeight: 800, color: '#dc2626', lineHeight: 1.1 }}>{summary.kpis.redAlerts.count}</div>
+                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>Immediate Action</span>
                 </div>
-                <div className="glass-card kpi-card" style={{ borderLeft: '4px solid #0284c7' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748b' }}>Average 24h Rainfall</span>
-                    <CloudRain size={16} color="#0284c7" />
-                  </div>
-                  <div className="mono-num" style={{ fontSize: '22px', fontWeight: 800, color: '#0369a1', marginTop: '4px' }}>
+              </div>
+
+              <div className="glass-card kpi-card" style={{ borderTop: '3px solid #d97706' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)' }}>Districts Under Watch</span>
+                  <MapPin size={16} color="#d97706" />
+                </div>
+                <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
+                  <div className="mono-num" style={{ fontSize: '32px', fontWeight: 800, lineHeight: 1.1 }}>{summary.kpis.districtsUnderWatch.count}</div>
+                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>5 States Tracked</span>
+                </div>
+              </div>
+
+              <div className="glass-card kpi-card" style={{ borderTop: '3px solid #0284c7' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)' }}>Average 24h Rainfall</span>
+                  <CloudRain size={16} color="#0284c7" />
+                </div>
+                <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
+                  <div className="mono-num" style={{ fontSize: '28px', fontWeight: 800, color: '#0284c7', lineHeight: 1.1 }}>
                     {liveWeather?.isLive && liveWeather.avgRain24h !== null
                       ? `${liveWeather.avgRain24h} mm`
                       : summary.kpis.avgRainfall.value}
                   </div>
                   {liveWeather?.isLive && (
-                    <span style={{ fontSize: '10px', color: '#15803d', fontWeight: 700 }}>Live Open-Meteo Avg</span>
+                    <span style={{ fontSize: '10px', color: '#10b981', fontWeight: 700 }}>Open-Meteo Live</span>
                   )}
                 </div>
               </div>
+            </div>
+
+            {/* Commanding 2-Column Hero: Leaflet District Radar + AI Risk & Hazard Breakdown */}
+            <div className="sidas-hero-grid">
 
               <div>
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginBottom: '8px' }}>

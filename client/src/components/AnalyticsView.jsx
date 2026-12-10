@@ -117,11 +117,11 @@ export const AnalyticsView = () => {
               <BarChart2 size={24} />
             </div>
             <div>
-              <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 800, color: '#0f172a' }}>
-                Multi-State ML Models <span style={{ color: '#1f8a4c' }}>& Disaster Analytics</span>
+              <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 800, color: 'var(--text-main)' }}>
+                Multi-State ML Models <span style={{ color: '#10b981' }}>&amp; Disaster Analytics</span>
               </h1>
-              <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#64748b' }}>
-                Operational model benchmarks, feature attribution matrices & 2000–2024 historical deluges
+              <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
+                Operational model benchmarks, feature attribution matrices &amp; 2000–2024 historical deluges
               </p>
             </div>
           </div>
@@ -176,9 +176,9 @@ export const AnalyticsView = () => {
                 flex: '1 0 auto',
                 padding: '12px 18px',
                 borderRadius: '12px',
-                border: isSelected ? '2px solid #1f8a4c' : '1px solid #e2e8f0',
-                background: isSelected ? '#ecfdf5' : '#ffffff',
-                color: isSelected ? '#065f46' : '#334155',
+                border: isSelected ? '2px solid #10b981' : '1px solid var(--border-subtle)',
+                background: isSelected ? 'var(--primary-accent-light)' : 'var(--surface-card)',
+                color: isSelected ? 'var(--primary-accent-dark)' : 'var(--text-main)',
                 cursor: 'pointer',
                 textAlign: 'left',
                 transition: 'all 0.15s ease',
@@ -206,7 +206,7 @@ export const AnalyticsView = () => {
             <span style={{ fontSize: '11px', color: '#64748b', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
               Selected Production Model Architecture
             </span>
-            <h2 style={{ margin: '4px 0 0 0', fontSize: '22px', fontWeight: 800, color: '#0f172a' }}>
+            <h2 style={{ margin: '4px 0 0 0', fontSize: '22px', fontWeight: 800, color: 'var(--text-main)' }}>
               {activeModel.state} Disaster Risk Scorer ({activeModel.version})
             </h2>
             <span style={{ fontSize: '12px', color: '#1f8a4c', fontWeight: 600 }}>
@@ -228,15 +228,15 @@ export const AnalyticsView = () => {
 
         {/* Feature Importance Attribution Bar Chart */}
         <div style={{ marginTop: '20px' }}>
-          <h4 style={{ margin: '0 0 14px 0', fontSize: '14px', color: '#0f172a', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <TrendingUp size={16} color="#1f8a4c" /> Key Decision Drivers & Feature Importances
+          <h4 style={{ margin: '0 0 14px 0', fontSize: '14px', color: 'var(--text-main)', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <TrendingUp size={16} color="#10b981" /> Key Decision Drivers &amp; Feature Importances
           </h4>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {activeModel.top_features.map((feat) => (
               <div key={feat.name} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
-                  <span style={{ fontWeight: 600, color: '#334155' }}>{feat.name}</span>
-                  <strong style={{ color: '#0f172a' }}>{feat.weight}% Contribution</strong>
+                  <span style={{ fontWeight: 600, color: 'var(--text-muted)' }}>{feat.name}</span>
+                  <strong className="mono-num" style={{ color: 'var(--text-main)' }}>{feat.weight}% Contribution</strong>
                 </div>
                 <div style={{ height: '8px', background: '#f1f5f9', borderRadius: '999px', overflow: 'hidden' }}>
                   <div

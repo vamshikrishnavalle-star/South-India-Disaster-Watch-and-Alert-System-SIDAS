@@ -134,19 +134,13 @@ export default function WhatIfSimulator() {
   const palette = SEVERITY_COLORS[result.severity];
 
   return (
-    <div style={{
-      background: '#ffffff',
-      borderRadius: '16px',
-      padding: '24px',
-      border: '1px solid #e2e8f0',
-      boxShadow: '0 4px 12px rgba(0,0,0,0.03)'
-    }}>
+    <div className="glass-card" style={{ padding: '24px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '18px' }}>
         <div>
-          <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Sliders size={20} color="#1f8a4c" /> Interactive "What-If" Risk Simulator
+          <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Sliders size={20} color="#10b981" /> Interactive "What-If" Risk Simulator
           </h3>
-          <p style={{ margin: '4px 0 0 0', fontSize: '12px', color: '#64748b' }}>
+          <p style={{ margin: '4px 0 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
             Adjust rainfall, reservoir/barrage discharge, wind, and heat parameters to simulate state ML risk thresholds in real time.
           </p>
         </div>
@@ -155,7 +149,7 @@ export default function WhatIfSimulator() {
           <select
             value={simState}
             onChange={(e) => handleStateChange(e.target.value)}
-            style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontWeight: 700, fontSize: '13px', background: '#f8fafc' }}
+            className="sidas-control-select"
           >
             {Object.keys(STATE_SIM_CONFIGS).map((st) => (
               <option key={st} value={st}>{STATE_SIM_CONFIGS[st].label}</option>
@@ -163,11 +157,8 @@ export default function WhatIfSimulator() {
           </select>
           <button
             onClick={() => setInputs(cfg.defaults)}
-            style={{
-              display: 'flex', alignItems: 'center', gap: '5px', padding: '8px 12px',
-              borderRadius: '10px', border: '1px solid #e2e8f0', background: '#fff',
-              cursor: 'pointer', fontSize: '12px', fontWeight: 600, color: '#475569'
-            }}
+            className="sidas-control-select"
+            style={{ display: 'flex', alignItems: 'center', gap: '5px' }}
           >
             <RotateCcw size={14} /> Reset
           </button>

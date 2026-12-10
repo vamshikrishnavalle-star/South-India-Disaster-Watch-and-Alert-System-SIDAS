@@ -108,11 +108,11 @@ export default function SettingsView({ language, setLanguage, triggerAudioSiren,
             <Settings size={22} />
           </div>
           <div>
-            <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 800, color: '#0f172a' }}>
-              System Settings & <span style={{ color: '#1f8a4c' }}>Alert Preferences</span>
+            <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 800, color: 'var(--text-main)' }}>
+              System Settings &amp; <span style={{ color: '#10b981' }}>Alert Preferences</span>
             </h1>
-            <p style={{ margin: '2px 0 0 0', fontSize: '13px', color: '#64748b' }}>
-              Configure regional language localization, browser & Telegram alert subscriptions, siren audio, and backend diagnostics.
+            <p style={{ margin: '2px 0 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
+              Configure regional language localization, browser &amp; Telegram alert subscriptions, siren audio, and backend diagnostics.
             </p>
           </div>
         </div>
@@ -120,7 +120,7 @@ export default function SettingsView({ language, setLanguage, triggerAudioSiren,
 
       <div className="sidas-two-col">
         {/* Language, Siren & Browser Notifications */}
-        <div style={{ background: '#fff', borderRadius: '16px', padding: '20px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Globe size={18} color="#1f8a4c" /> Localization & Emergency Audio
           </h3>
@@ -177,7 +177,7 @@ export default function SettingsView({ language, setLanguage, triggerAudioSiren,
         </div>
 
         {/* Telegram / Alert Subscription */}
-        <div style={{ background: '#fff', borderRadius: '16px', padding: '20px', border: '1px solid #e2e8f0' }}>
+        <div className="glass-card">
           <h3 style={{ margin: '0 0 12px 0', fontSize: '16px', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Send size={18} color="#0284c7" /> Subscribe to Real-Time Alerts
           </h3>
@@ -241,7 +241,7 @@ export default function SettingsView({ language, setLanguage, triggerAudioSiren,
       </div>
 
       {/* System Diagnostics */}
-      <div style={{ background: '#fff', borderRadius: '16px', padding: '20px', border: '1px solid #e2e8f0' }}>
+      <div className="glass-card">
         <h3 style={{ margin: '0 0 12px 0', fontSize: '16px', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Activity size={18} color="#6d28d9" /> System & PWA Diagnostics
         </h3>

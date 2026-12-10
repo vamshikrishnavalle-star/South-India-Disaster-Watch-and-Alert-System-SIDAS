@@ -100,35 +100,35 @@ const AIPredictionPanel = ({ selectedState = 'All' }) => {
   return (
     <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h4 style={{ margin: 0, fontSize: '14px', display: 'flex', alignItems: 'center', gap: '6px', color: '#0f172a' }}>
-          <Sparkles color="#1f8a4c" size={18}/> AI Predictive Risk Forecast
+        <h4 style={{ margin: 0, fontSize: '14px', display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-main)' }}>
+          <Sparkles color="#10b981" size={18}/> AI Predictive Risk Forecast
         </h4>
-        <span style={{ fontSize: '10px', background: '#e8f5e9', color: '#15803d', padding: '2px 8px', borderRadius: '999px', fontWeight: 700 }}>
+        <span className="mono-num" style={{ fontSize: '10px', background: 'var(--primary-accent-light)', color: 'var(--primary-accent-dark)', padding: '2px 8px', borderRadius: '999px', fontWeight: 700 }}>
           ML Model v1.0
         </span>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '280px', overflowY: 'auto' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '300px', overflowY: 'auto' }}>
         {predictions.map((p) => {
           const pred = p.prediction;
-          const sevColor = pred.predicted_severity === 'Red' ? '#dc2626' : (pred.predicted_severity === 'Orange' ? '#ea580c' : '#16a34a');
+          const sevColor = pred.predicted_severity === 'Red' ? '#dc2626' : (pred.predicted_severity === 'Orange' ? '#ea580c' : '#10b981');
 
           return (
-            <div key={p.city} style={{ background: 'rgba(255, 255, 255, 0.6)', padding: '10px 12px', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.9)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: '13px', fontWeight: 700 }}>{p.city} ({p.state})</span>
-                <span style={{ fontSize: '11px', fontWeight: 800, color: sevColor, background: `${sevColor}15`, padding: '2px 6px', borderRadius: '4px' }}>
+            <div key={p.city} style={{ background: 'var(--surface-subtle)', padding: '10px 12px', borderRadius: '12px', border: '1px solid var(--border-subtle)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)' }}>{p.city} ({p.state})</span>
+                <span className="mono-num" style={{ fontSize: '11px', fontWeight: 800, color: sevColor, background: `${sevColor}18`, padding: '2px 7px', borderRadius: '6px' }}>
                   {pred.predicted_severity} · {pred.risk_probability}
                 </span>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '6px', fontSize: '11px', color: '#64748b' }}>
-                <span>Primary Hazard: <strong>{pred.predicted_hazard}</strong></span>
-                <span>Confidence: <strong>{pred.confidence_score}</strong></span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '6px', fontSize: '11px', color: 'var(--text-muted)' }}>
+                <span>Primary Hazard: <strong style={{ color: 'var(--text-main)' }}>{pred.predicted_hazard}</strong></span>
+                <span>Confidence: <strong className="mono-num" style={{ color: 'var(--text-main)' }}>{pred.confidence_score}</strong></span>
               </div>
 
               {/* Mini Risk Breakdown Bar */}
-              <div style={{ marginTop: '6px', height: '4px', background: '#e2e8f0', borderRadius: '2px', overflow: 'hidden' }}>
+              <div style={{ marginTop: '7px', height: '4px', background: 'var(--border-subtle)', borderRadius: '2px', overflow: 'hidden' }}>
                 <div style={{ width: pred.risk_probability, height: '100%', background: sevColor }}/>
               </div>
             </div>
