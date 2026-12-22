@@ -370,17 +370,17 @@ function App() {
         <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px', paddingBottom: '16px', borderBottom: '1px solid var(--border-subtle)' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-              <h1 style={{ margin: 0, fontSize: '25px', fontWeight: 800, color: 'var(--text-main)' }}>
-                South India Disaster <span style={{ color: '#10b981' }}>Command Center</span>
+              <h1 style={{ margin: 0, fontSize: '25px', fontWeight: 700, color: 'var(--text-main)' }}>
+                South India Disaster Watch
               </h1>
-              <span className="mono-num" style={{ fontSize: '11px', background: 'rgba(14, 165, 233, 0.14)', color: '#0284c7', padding: '3px 10px', borderRadius: '999px', fontWeight: 700 }}>SIDAS v2.0</span>
+              <span className="mono-num" style={{ fontSize: '11px', background: 'rgba(14, 165, 233, 0.14)', color: '#0284c7', padding: '3px 10px', borderRadius: '999px', fontWeight: 600 }}>SIDAS v2.0</span>
               <span style={{
                 fontSize: '11px',
                 background: (isBackendLive || liveWeather?.isLive) ? 'rgba(16, 185, 129, 0.14)' : 'rgba(245, 158, 11, 0.14)',
                 color: (isBackendLive || liveWeather?.isLive) ? '#059669' : '#b45309',
                 padding: '3px 10px',
                 borderRadius: '999px',
-                fontWeight: 700,
+                fontWeight: 600,
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '5px'
@@ -390,7 +390,7 @@ function App() {
               </span>
             </div>
             <span style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginTop: '4px', fontWeight: 500 }}>
-              Telangana • Andhra Pradesh • Tamil Nadu • Kerala • Karnataka
+              Real-time river gauge telemetry, rainfall radar, and multi-state emergency alerts
             </span>
           </div>
 
@@ -423,11 +423,11 @@ function App() {
               }}
               title="Test Emergency Audio Siren"
             >
-              <Volume2 size={16}/> {sirenPlaying ? 'Siren Active!' : 'Test Siren'}
+              <Volume2 size={16}/> {sirenPlaying ? 'Alarm active' : 'Test alarm'}
             </button>
 
             <button onClick={() => setIsSosOpen(true)} style={{ background: 'linear-gradient(135deg, #dc2626, #b91c1c)', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '10px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', boxShadow: '0 4px 12px rgba(220, 38, 38, 0.28)' }}>
-              <AlertOctagon size={15} /> SOS Report
+              <AlertOctagon size={15} /> Report emergency
             </button>
 
             <select aria-label="Filter by State" value={selectedState} onChange={e => setSelectedState(e.target.value)} className="sidas-control-select">

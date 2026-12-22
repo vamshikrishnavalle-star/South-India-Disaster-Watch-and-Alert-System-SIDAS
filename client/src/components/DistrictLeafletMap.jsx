@@ -1,9 +1,27 @@
 import React, { useState, useEffect } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, Circle } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, Circle, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { fetchRainViewerLatestTileUrl } from '../services/liveWeather';
 import StateBoundaryLayer from './StateBoundaryLayer';
+
+const STATE_VIEWPORTS = {
+  All: { center: [14.2, 78.8], zoom: 6 },
+  Telangana: { center: [17.9, 79.1], zoom: 7.2 },
+  'Andhra Pradesh': { center: [16.2, 80.8], zoom: 6.8 },
+  Karnataka: { center: [14.6, 75.8], zoom: 6.8 },
+  'Tamil Nadu': { center: [11.1, 78.6], zoom: 7.0 },
+  Kerala: { center: [10.4, 76.5], zoom: 7.3 }
+};
+
+function MapFocusController({ focusState }) {
+  const map = useMap();
+  useEffect(() => {
+    const vp = STATE_VIEWPORTS[focusState] || STATE_VIEWPORTS.All;
+    map.flyTo(vp.center, vp.zoom, { duration: 0.85 });
+  }, [focusState, map]);
+  return null;
+}
 
 const RELIEF_SHELTERS = [
   { id: 'sh-ts-1', state: 'Telangana', name: 'GHMC Amberpet Relief Center', capacity: 450, lat: 17.3912, lng: 78.5162 },
@@ -66,6 +84,7 @@ const DistrictLeafletMap = ({ alerts = [], onSelectAlert }) => {
   const [showRadar, setShowRadar] = useState(false);
   const [showShelters, setShowShelters] = useState(true);
   const [showBoundaries, setShowBoundaries] = useState(true);
+  const [focusState, setFocusState] = useState('All');
   const [radarUrl, setRadarUrl] = useState(null);
 
   useEffect(() => {
@@ -87,6 +106,25 @@ const DistrictLeafletMap = ({ alerts = [], onSelectAlert }) => {
           }
         `}
       </style>
+
+      {/* Floating Interactive State Fly-To Bar (Top-Left) */}
+      <div style={{ position: 'absolute', top: '12px', left: '54px', zIndex: 1000, display: 'flex', gap: '4px', flexWrap: 'wrap', maxWidth: '58%' }}>
+        {Object.keys(STATE_VIEWPORTS).map((st) => (
+          <button
+            key={st}
+            onClick={() => setFocusState(st)}
+            style={{
+              padding: '5px 9px', borderRadius: '7px', fontSize: '11px', fontWeight: 600, cursor: 'pointer',
+              border: '1px solid ' + (focusState === st ? '#14532d' : 'rgba(203, 213, 225, 0.9)'),
+              background: focusState === st ? '#14532d' : 'rgba(255,255,255,0.94)',
+              color: focusState === st ? '#fff' : '#0f172a',
+              boxShadow: '0 2px 6px rgba(0,0,0,0.1)'
+            }}
+          >
+            {st === 'All' ? 'All South India' : st}
+          </button>
+        ))}
+      </div>
 
       {/* Floating Overlay Controls */}
       <div style={{ position: 'absolute', top: '12px', right: '12px', zIndex: 1000, display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
@@ -140,8 +178,16 @@ const DistrictLeafletMap = ({ alerts = [], onSelectAlert }) => {
           maxZoom={19}
         />
 
+        <MapFocusController focusState={focusState} />
+
         {showBoundaries && (
-          <StateBoundaryLayer stateName="All" color="#14532d" weight={2.4} fillOpacity={0.05} interactive={true} />
+          <StateBoundaryLayer
+            stateName={focusState}
+            color="#14532d"
+            weight={focusState === 'All' ? 2.4 : 3.2}
+            fillOpacity={focusState === 'All' ? 0.05 : 0.09}
+            interactive={true}
+          />
         )}
 
         {showRadar && radarUrl && (
