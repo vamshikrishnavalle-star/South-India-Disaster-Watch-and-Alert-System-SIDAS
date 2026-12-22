@@ -56,46 +56,49 @@ const FALLBACK_PREDICTIONS = [
 ];
 
 const AIPredictionPanel = ({ selectedState = 'All' }) => {
-  const [predictions, setPredictions] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [predictions, setPredictions] = useState(
+    selectedState === 'All' ? FALLBACK_PREDICTIONS : FALLBACK_PREDICTIONS.filter(p => p.state === selectedState)
+  );
 
   useEffect(() => {
+    const filtered = selectedState === 'All'
+      ? FALLBACK_PREDICTIONS
+      : FALLBACK_PREDICTIONS.filter(p => p.state === selectedState);
+    setPredictions(filtered);
+
     const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+    const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
+    const fetchWithTimeout = async (url, timeoutMs = 4500) => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        if (res.ok) return await res.json();
+      } catch (_) {} finally {
+        clearTimeout(timer);
+      }
+      return null;
+    };
 
     const fetchPredictions = async () => {
-      try {
-        let res = null;
-        if (apiBase) {
-          try {
-            res = await fetch(`${apiBase}/api/v1/predictions?state=${selectedState}`);
-          } catch (_) {}
-        }
-        if (!res || !res.ok) {
-          res = await fetch(`/api/v1/predictions?state=${selectedState}`).catch(() => 
-            fetch(`http://localhost:5000/api/v1/predictions?state=${selectedState}`)
-          );
-        }
-        if (res && res.ok) {
-          const data = await res.json();
-          setPredictions(data.predictions || []);
-        } else {
-          throw new Error("HTTP error " + (res ? res.status : 'offline'));
-        }
-      } catch (err) {
-        console.warn("Using fallback ML predictions:", err);
-        const filtered = selectedState === 'All' 
-          ? FALLBACK_PREDICTIONS 
-          : FALLBACK_PREDICTIONS.filter(p => p.state === selectedState);
-        setPredictions(filtered);
-      } finally {
-        setLoading(false);
+      let data = null;
+      if (apiBase) {
+        data = await fetchWithTimeout(`${apiBase}/api/v1/predictions?state=${selectedState}`);
+      }
+      if (!data) {
+        data = await fetchWithTimeout(`/api/v1/predictions?state=${selectedState}`);
+      }
+      if (!data && isLocalHost) {
+        data = await fetchWithTimeout(`http://localhost:5000/api/v1/predictions?state=${selectedState}`, 2000);
+      }
+      if (data && Array.isArray(data.predictions) && data.predictions.length > 0) {
+        setPredictions(data.predictions);
       }
     };
 
     fetchPredictions();
   }, [selectedState]);
-
-  if (loading) return <div style={{ fontSize: '12px', color: '#64748b' }}>Running Random Forest Inference Engine...</div>;
 
   return (
     <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>

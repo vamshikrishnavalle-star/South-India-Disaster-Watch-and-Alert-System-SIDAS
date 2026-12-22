@@ -151,14 +151,15 @@ function App() {
   const [selectedState, setSelectedState] = useState('All');
   const [language, setLanguage] = useState('en');
   const [mapMode, setMapMode] = useState('leaflet');
-  const [summary, setSummary] = useState(null);
-  const [alerts, setAlerts] = useState([]);
-  const [helplines, setHelplines] = useState([]);
+  const [summary, setSummary] = useState(FALLBACK_SUMMARY);
+  const [alerts, setAlerts] = useState(FALLBACK_ALERTS);
+  const [helplines, setHelplines] = useState(FALLBACK_HELPLINES);
   const [selectedAlert, setSelectedAlert] = useState(null);
   const [isSosOpen, setIsSosOpen] = useState(false);
   const [sirenPlaying, setSirenPlaying] = useState(false);
   const [liveWeather, setLiveWeather] = useState(null);
   const [isBackendLive, setIsBackendLive] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(true);
   const [sosRefreshKey, setSosRefreshKey] = useState(0);
   const [theme, setTheme] = useState('light');
 
@@ -209,73 +210,88 @@ function App() {
 
   useEffect(() => {
     const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+    const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
+    // Immediately update UI with state-filtered fallback while live backend wakes up
+    if (selectedState === 'All') {
+      setSummary(FALLBACK_SUMMARY);
+      setAlerts(FALLBACK_ALERTS);
+      setHelplines(FALLBACK_HELPLINES);
+    } else {
+      const stateAlerts = FALLBACK_ALERTS.filter(a => a.state === selectedState);
+      setSummary({
+        ...FALLBACK_SUMMARY,
+        hero: { activeAlerts: stateAlerts.length, delta: "+1 vs 24h" },
+        kpis: {
+          redAlerts: { count: stateAlerts.filter(a => a.severity === 'Red').length, delta: "+0 vs 24h" },
+          districtsUnderWatch: { count: stateAlerts.length, delta: "+1 vs 24h" },
+          avgRainfall: { value: "42.0 mm", delta: "+8.5% vs 24h" }
+        }
+      });
+      setAlerts(stateAlerts);
+      setHelplines(FALLBACK_HELPLINES.filter(h => h.state === selectedState));
+    }
+
+    const fetchWithTimeout = async (url, timeoutMs = 4500) => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const r = await fetch(url, { signal: controller.signal });
+        if (r.ok) return await r.json();
+      } catch (_) {} finally {
+        clearTimeout(timer);
+      }
+      return null;
+    };
+
+    const fetchEndpoint = async (path) => {
+      if (apiBase) {
+        const data = await fetchWithTimeout(`${apiBase}${path}`);
+        if (data) return data;
+      }
+      const sameOrigin = await fetchWithTimeout(path);
+      if (sameOrigin) return sameOrigin;
+
+      if (isLocalHost) {
+        return await fetchWithTimeout(`http://localhost:5000${path}`, 2000);
+      }
+      return null;
+    };
 
     const load = async () => {
+      setIsSyncing(true);
       try {
-        const fetchEndpoint = async (path) => {
-          if (apiBase) {
-            try {
-              const r = await fetch(`${apiBase}${path}`);
-              if (r.ok) return await r.json();
-            } catch (_) {}
-          }
-          try {
-            const r = await fetch(path);
-            if (r.ok) return await r.json();
-          } catch (_) {}
-          try {
-            const r = await fetch(`http://localhost:5000${path}`);
-            if (r.ok) return await r.json();
-          } catch (_) {}
-          return null;
-        };
+        const [sRes, aRes, hRes, wRes] = await Promise.allSettled([
+          fetchEndpoint(`/api/v1/summary?state=${selectedState}`),
+          fetchEndpoint(`/api/v1/alerts?state=${selectedState}`),
+          fetchEndpoint(`/api/v1/helplines?state=${selectedState}`),
+          fetchLiveRegionalWeather(selectedState)
+        ]);
 
-        const sData = await fetchEndpoint(`/api/v1/summary?state=${selectedState}`);
+        const sData = sRes.status === 'fulfilled' ? sRes.value : null;
         if (sData && sData.success) {
           setSummary(sData);
           setIsBackendLive(true);
         } else {
           setIsBackendLive(false);
-          // Dynamic filter on fallback
-          if (selectedState === 'All') {
-            setSummary(FALLBACK_SUMMARY);
-          } else {
-            const stateAlerts = FALLBACK_ALERTS.filter(a => a.state === selectedState);
-            setSummary({
-              ...FALLBACK_SUMMARY,
-              hero: { activeAlerts: stateAlerts.length, delta: "+1 vs 24h" },
-              kpis: {
-                redAlerts: { count: stateAlerts.filter(a => a.severity === 'Red').length, delta: "+0 vs 24h" },
-                districtsUnderWatch: { count: stateAlerts.length, delta: "+1 vs 24h" },
-                avgRainfall: { value: "42.0 mm", delta: "+8.5% vs 24h" }
-              }
-            });
-          }
         }
 
-        fetchLiveRegionalWeather(selectedState).then((w) => {
-          if (w && w.isLive) setLiveWeather(w);
-        }).catch(() => {});
-
-        const aData = await fetchEndpoint(`/api/v1/alerts?state=${selectedState}`);
+        const aData = aRes.status === 'fulfilled' ? aRes.value : null;
         if (aData && aData.alerts && aData.alerts.length > 0) {
           setAlerts(aData.alerts);
-        } else {
-          setAlerts(selectedState === 'All' ? FALLBACK_ALERTS : FALLBACK_ALERTS.filter(a => a.state === selectedState));
         }
 
-        const hData = await fetchEndpoint(`/api/v1/helplines?state=${selectedState}`);
+        const hData = hRes.status === 'fulfilled' ? hRes.value : null;
         if (hData && hData.helplines && hData.helplines.length > 0) {
           setHelplines(hData.helplines);
-        } else {
-          setHelplines(selectedState === 'All' ? FALLBACK_HELPLINES : FALLBACK_HELPLINES.filter(h => h.state === selectedState));
         }
 
-      } catch (err) {
-        console.warn("Using offline fallback telemetry", err);
-        setSummary(FALLBACK_SUMMARY);
-        setAlerts(FALLBACK_ALERTS);
-        setHelplines(FALLBACK_HELPLINES);
+        const wData = wRes.status === 'fulfilled' ? wRes.value : null;
+        if (wData && wData.isLive) {
+          setLiveWeather(wData);
+        }
+      } finally {
+        setIsSyncing(false);
       }
     };
 
@@ -297,8 +313,6 @@ function App() {
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }, [selectedState]);
-
-  if (!summary) return <div style={{ padding: '40px', textAlign: 'center' }}>Loading SIDAS Glass Engine...</div>;
 
   return (
     <div className="glass-container">
@@ -372,7 +386,7 @@ function App() {
                 gap: '5px'
               }}>
                 <Radio size={12} />
-                {liveWeather?.isLive ? `Live Open-Meteo (${liveWeather.fetchedAt})` : isBackendLive ? 'Live API' : 'Offline Fallback'}
+                {liveWeather?.isLive ? `Live Open-Meteo (${liveWeather.fetchedAt})` : isBackendLive ? 'Live API' : isSyncing ? 'Syncing Live Telemetry...' : 'Offline Fallback'}
               </span>
             </div>
             <span style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginTop: '4px', fontWeight: 500 }}>
