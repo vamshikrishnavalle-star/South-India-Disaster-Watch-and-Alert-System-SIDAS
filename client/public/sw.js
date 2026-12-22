@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sidas-pwa-v2';
+const CACHE_NAME = 'sidas-pwa-v3';
 const CORE_ASSETS = ['/', '/index.html'];
 
 self.addEventListener('install', (event) => {
@@ -21,8 +21,11 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
 
-  // Network-first for API requests, cache-first fallback for static assets
-  if (url.pathname.startsWith('/api/')) {
+  // Network-first for HTML navigation & API requests so new deployments appear immediately
+  const isHtmlNav = event.request.mode === 'navigate' ||
+    (event.request.headers.get('accept') || '').includes('text/html');
+
+  if (url.pathname.startsWith('/api/') || isHtmlNav) {
     event.respondWith(
       fetch(event.request)
         .then((res) => {
@@ -35,6 +38,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Cache-first for fingerprinted static assets (/assets/*)
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
