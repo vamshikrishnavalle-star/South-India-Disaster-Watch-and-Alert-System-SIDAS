@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup, Circle } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { fetchRainViewerLatestTileUrl } from '../services/liveWeather';
+import StateBoundaryLayer from './StateBoundaryLayer';
 
 const RELIEF_SHELTERS = [
   { id: 'sh-ts-1', state: 'Telangana', name: 'GHMC Amberpet Relief Center', capacity: 450, lat: 17.3912, lng: 78.5162 },
@@ -64,6 +65,7 @@ const DistrictLeafletMap = ({ alerts = [], onSelectAlert }) => {
   const mapCenter = [14.2, 78.8];
   const [showRadar, setShowRadar] = useState(false);
   const [showShelters, setShowShelters] = useState(true);
+  const [showBoundaries, setShowBoundaries] = useState(true);
   const [radarUrl, setRadarUrl] = useState(null);
 
   useEffect(() => {
@@ -87,7 +89,19 @@ const DistrictLeafletMap = ({ alerts = [], onSelectAlert }) => {
       </style>
 
       {/* Floating Overlay Controls */}
-      <div style={{ position: 'absolute', top: '12px', right: '12px', zIndex: 1000, display: 'flex', gap: '6px' }}>
+      <div style={{ position: 'absolute', top: '12px', right: '12px', zIndex: 1000, display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+        <button
+          onClick={() => setShowBoundaries(v => !v)}
+          style={{
+            padding: '6px 10px', borderRadius: '8px', fontSize: '11px', fontWeight: 700, cursor: 'pointer',
+            border: '1px solid ' + (showBoundaries ? '#14532d' : '#cbd5e1'),
+            background: showBoundaries ? '#14532d' : 'rgba(255,255,255,0.94)',
+            color: showBoundaries ? '#fff' : '#0f172a',
+            boxShadow: '0 2px 6px rgba(0,0,0,0.12)'
+          }}
+        >
+          🗺️ {showBoundaries ? 'State Borders ON' : 'State Borders'}
+        </button>
         <button
           onClick={() => setShowRadar(v => !v)}
           style={{
@@ -125,6 +139,10 @@ const DistrictLeafletMap = ({ alerts = [], onSelectAlert }) => {
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           maxZoom={19}
         />
+
+        {showBoundaries && (
+          <StateBoundaryLayer stateName="All" color="#14532d" weight={2.4} fillOpacity={0.05} interactive={true} />
+        )}
 
         {showRadar && radarUrl && (
           <TileLayer

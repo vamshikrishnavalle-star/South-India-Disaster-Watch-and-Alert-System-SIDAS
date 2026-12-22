@@ -43,7 +43,7 @@
 
 body {
   margin: 0;
-  font-family: 'Work Sans', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Malayalam', 'Noto Sans Kannada', sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Malayalam', 'Noto Sans Kannada', sans-serif;
   background: var(--bg-canvas);
   background-attachment: fixed;
   color: var(--text-main);
@@ -55,7 +55,7 @@ body {
 }
 
 h1, h2, h3, h4, .font-display {
-  font-family: 'Outfit', 'Work Sans', sans-serif;
+  font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
   letter-spacing: -0.025em;
 }
 
@@ -314,5 +314,17 @@ textarea:focus-visible {
 
 [data-theme="dark"] table td {
   color: #e2e8f0;
+}
+
+.state-boundary-tooltip {
+  background: rgba(20, 83, 45, 0.92) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  border-radius: 6px !important;
+  font-family: 'Space Grotesk', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 2px 8px !important;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2) !important;
 }
 

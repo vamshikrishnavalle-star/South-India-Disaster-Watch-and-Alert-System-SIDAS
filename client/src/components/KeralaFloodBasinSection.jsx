@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { MapContainer, TileLayer, CircleMarker, Popup, Tooltip } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
+import StateBoundaryLayer from './StateBoundaryLayer';
 import { Waves, AlertTriangle, ShieldCheck, Database, Layers, ArrowUpRight, Activity } from 'lucide-react';
 
 const KERALA_ZONES = [
@@ -297,6 +298,7 @@ export const KeralaFloodBasinSection = () => {
               attribution={tileAttribution}
               url={tileUrl}
             />
+            <StateBoundaryLayer stateName="Kerala" color="#14532d" weight={3} fillOpacity={0.07} />
 
             {KERALA_ZONES.map((zone) => {
               const isSelected = zone.slug === selectedSlug;
