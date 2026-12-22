@@ -1,61 +1,69 @@
 import React, { useMemo } from 'react';
-import { GeoJSON } from 'react-leaflet';
+import { Polygon, Tooltip } from 'react-leaflet';
 import boundaries from '../data/southIndiaBoundaries.json';
 
-const STATE_PALETTE = {
-  'Telangana': '#14532d',
-  'Andhra Pradesh': '#14532d',
-  'Karnataka': '#14532d',
-  'Tamil Nadu': '#14532d',
-  'Kerala': '#14532d'
-};
+export default function StateBoundaryLayer({
+  stateName = 'All',
+  color = '#14532d',
+  fillOpacity = 0.08,
+  weight = 3,
+  interactive = false
+}) {
+  const polygons = useMemo(() => {
+    const features =
+      stateName === 'All'
+        ? boundaries.features
+        : boundaries.features.filter(
+            (f) => f.properties?.state?.toLowerCase() === stateName.toLowerCase()
+          );
 
-export default function StateBoundaryLayer({ stateName = 'All', color = '#14532d', fillOpacity = 0.06, weight = 2.8, interactive = false }) {
-  const geoData = useMemo(() => {
-    if (stateName === 'All') return boundaries;
-    return {
-      type: 'FeatureCollection',
-      features: boundaries.features.filter(
-        (f) => f.properties?.state?.toLowerCase() === stateName.toLowerCase()
-      )
-    };
+    const out = [];
+    for (const f of features) {
+      const name = f.properties?.state || 'State';
+      const geom = f.geometry;
+      if (!geom) continue;
+
+      if (geom.type === 'Polygon') {
+        const positions = geom.coordinates.map((ring) =>
+          ring.map(([lng, lat]) => [lat, lng])
+        );
+        out.push({ key: `${name}-0`, name, positions });
+      } else if (geom.type === 'MultiPolygon') {
+        geom.coordinates.forEach((poly, idx) => {
+          const positions = poly.map((ring) =>
+            ring.map(([lng, lat]) => [lat, lng])
+          );
+          out.push({ key: `${name}-${idx}`, name, positions });
+        });
+      }
+    }
+    return out;
   }, [stateName]);
 
-  const styleFn = (feature) => {
-    const st = feature?.properties?.state;
-    const stroke = color || STATE_PALETTE[st] || '#14532d';
-    return {
-      color: stroke,
-      weight,
-      opacity: 0.92,
-      fillColor: stroke,
-      fillOpacity
-    };
-  };
-
-  const onEachFeature = (feature, layer) => {
-    if (!interactive) return;
-    const name = feature?.properties?.state;
-    if (name) {
-      layer.bindTooltip(name, { sticky: true, direction: 'center', className: 'state-boundary-tooltip' });
-      layer.on({
-        mouseover: (e) => {
-          e.target.setStyle({ weight: weight + 1.2, fillOpacity: fillOpacity + 0.08 });
-        },
-        mouseout: (e) => {
-          e.target.setStyle({ weight, fillOpacity });
-        }
-      });
-    }
-  };
-
   return (
-    <GeoJSON
-      key={`${stateName}-${color}-${weight}`}
-      data={geoData}
-      style={styleFn}
-      onEachFeature={onEachFeature}
-      interactive={interactive}
-    />
+    <>
+      {polygons.map((poly) => (
+        <Polygon
+          key={poly.key}
+          positions={poly.positions}
+          interactive={interactive}
+          pathOptions={{
+            color,
+            weight,
+            opacity: 0.95,
+            fillColor: color,
+            fillOpacity,
+            lineJoin: 'round',
+            lineCap: 'round'
+          }}
+        >
+          {interactive && (
+            <Tooltip sticky direction="center" className="state-boundary-tooltip">
+              {poly.name}
+            </Tooltip>
+          )}
+        </Polygon>
+      ))}
+    </>
   );
 }
