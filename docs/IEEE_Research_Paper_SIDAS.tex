@@ -1,0 +1,133 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{SIDAS: A Causal Machine Learning and Multi-State Telemetry Command System for Disaster Early Warning in South India}
+
+\author{\IEEEauthorblockN{Vamshi Krishna}
+\IEEEauthorblockA{\textit{School of Computer Science and Engineering} \\
+\textit{Lovely Professional University}\\
+Phagwara, India \\
+Reg. No.: 12308678}
+\and
+\IEEEauthorblockN{Dr. Mrinalini Rana}
+\IEEEauthorblockA{\textit{School of Computer Science and Engineering} \\
+\textit{Lovely Professional University}\\
+Phagwara, India \\
+Faculty Mentor (UID: 22138)}
+}
+
+\maketitle
+
+\begin{abstract}
+Seasonal monsoons, Bay of Bengal cyclones, and pre-monsoon heatwaves repeatedly disrupt communities across South India, yet public alert portals rarely combine calibrated river-gauge forecasting with local emergency coordination. This paper describes the South India Disaster Watch and Alert System (SIDAS), an open-architecture prediction and response platform spanning Kerala, Telangana, Andhra Pradesh, Karnataka, and Tamil Nadu. For Kerala's Pamba and Meenachil basins, SIDAS trains a Clipped Logistic Regression model on 25 years of Central Water Commission (CWC) stage records paired with Open-Meteo ERA5 reanalysis (2000--2024, 12,129 daily observations) using strictly lagged inputs to avoid lookahead bias. Evaluated on an untouched 2019--2024 holdout window, the danger-level scorer reaches a ROC-AUC of 0.9276 and captures 21 of 23 danger events (91.30\% pooled event recall). For Telangana, Andhra Pradesh, Karnataka, and Tamil Nadu, lightweight Random Forest models score state-specific hazards—barrage discharge, reservoir inflow, cyclonic winds, and heat stress—from domain-calibrated thresholds. The entire inference engine exports to dependency-free JSON and runs inside a responsive web command center featuring live Open-Meteo telemetry, RainViewer radar overlays, an interactive What-If simulator, five-language alert localization, Supabase-backed citizen SOS triage, and offline Progressive Web App (PWA) caching.
+\end{abstract}
+
+\begin{IEEEkeywords}
+flood forecasting, causal feature engineering, machine learning, disaster command center, Open-Meteo, South India
+\end{IEEEkeywords}
+
+\section{Introduction}
+Across southern India, weather extremes follow sharp regional patterns. Heavy Southwest Monsoon spells saturate steep Western Ghats slopes in Kerala and Kodagu, while upstream inflows swell the Godavari and Krishna basins through Telangana and coastal Andhra Pradesh. Later in the year, the Northeast Monsoon and Bay of Bengal depressions bring intense urban cloudbursts and storm surges to Tamil Nadu and coastal Andhra. Recent events—from the 2018 Kerala floods and 2022 Godavari surge at Bhadrachalam to the 2023 southern Tamil Nadu cloudburst and 2024 Vijayawada deluge—highlight a recurring operational gap: weather warnings are often broadcast too broadly, while river-level thresholds, live radar, and rescue helplines sit on disconnected websites.
+
+At the same time, deploying heavy hydrodynamic simulators or large pickled machine learning pipelines is impractical for community-level or low-budget municipal deployments. A practical warning platform needs fast, auditable scoring that runs reliably on free-tier cloud infrastructure and degrades gracefully when mobile networks weaken during a storm.
+
+We built the South India Disaster Watch and Alert System (SIDAS) to bridge this divide. Rather than forcing one generic rule across five distinct geographies, SIDAS pairs a historically validated river-basin model for Kerala with dedicated multi-hazard scorers for Telangana, Andhra Pradesh, Karnataka, and Tamil Nadu. All models feed a unified web command center that combines live meteorological telemetry, precipitation radar, interactive scenario testing, and citizen SOS reporting.
+
+\section{Design Principles and Scope}
+Flood prediction models commonly fall into two camps: physics-based hydraulic solvers that demand detailed riverbed bathymetry, and statistical or machine learning classifiers driven by antecedent rainfall and soil wetness. We chose the latter for speed and low infrastructure overhead, while enforcing three strict engineering safeguards:
+
+\begin{enumerate}
+    \item \textbf{Zero Lookahead Leakage:} Every feature used to score Day $t$ is computed strictly from observations recorded up to Day $t-1$.
+    \item \textbf{Pure-JSON Portability:} Trained weights, standardization statistics, and clipping bounds are serialized as plain JSON files rather than Python pickle binaries, enabling deterministic evaluation across Python and Node.js runtimes.
+    \item \textbf{Empirical Transparency:} Monitored districts lacking long-term CWC gauge records (such as Wayanad and Idukki) display live weather telemetry without emitting unsupported flood risk scores, and synthetic threshold-calibrated state models are clearly distinguished from historically audited gauge models.
+\end{enumerate}
+
+\section{System Architecture and Modeling}
+SIDAS separates data ingestion, model inference, and citizen-facing operations into three loosely coupled layers: a FastAPI hydrological service, an Express/Supabase API gateway, and a React 18 Progressive Web App hosted on Vercel.
+
+\subsection{Hydro-Meteorological Data and Causal Features}
+Ground-truth river stage records for Kerala were gathered from two CWC gauging stations: Kallooppara (\texttt{007-CDTRK}, Pamba basin, Pathanamthitta; Warning = 5.00~m, Danger = 6.00~m, 2000--2024) and Kidangoor (\texttt{008-MDTRK}, Meenachil basin, Kottayam; Warning = 8.00~m, Danger = 9.00~m, June 2015--2024). Matching daily precipitation and volumetric soil moisture at two depths (0--7~cm and 7--28~cm) were pulled from Open-Meteo ERA5 reanalysis, producing 12,129 daily rows (12,099 valid rows after 30-day rolling window initialization).
+
+Each daily feature vector $\mathbf{x}_t$ contains nine causal inputs aggregated through $t-1$: five antecedent rainfall totals ($R_{1\text{d}}$, $R_{3\text{d}}$, $R_{7\text{d}}$, $R_{14\text{d}}$, $R_{30\text{d}}$ in mm), two soil moisture layers ($\theta_{0\text{--}7}$, $\theta_{7\text{--}28}$ in $\text{m}^3/\text{m}^3$), and two cyclical day-of-year encodings ($\sin(2\pi \cdot \text{DOY}/365.25)$ and $\cos(2\pi \cdot \text{DOY}/365.25)$).
+
+\subsection{Clipped Logistic Regression Scorer}
+Extreme rainfall spikes or noisy sensor readings can push linear models into erratic probability regions. To keep predictions bounded, each input $x_{t,i}$ is clamped to training-set limits $[l_i, u_i]$ before z-score normalization and logistic evaluation:
+\begin{equation}
+S(\mathbf{x}_t) = \sigma\!\left(\beta_0 + \sum_{i=1}^{9} \beta_i \frac{\min(\max(x_{t,i}, l_i), u_i) - \mu_i}{\sigma_i}\right)
+\label{eq:scorer}
+\end{equation}
+where $\sigma(\cdot)$ denotes the logistic sigmoid, $\mu_i$ and $\sigma_i$ are training-split means and standard deviations, and $\beta_i$ are coefficients learned with balanced class weights. Operational alerts trigger at fixed thresholds $\theta_w = 0.9223$ (Warning) and $\theta_d = 0.9360$ (Danger), stored in \texttt{scorer\_v2.json}.
+
+\subsection{Multi-State Models and Web Command Center}
+To cover regional hazards outside Kerala, we trained 30-tree Random Forest classifiers (depth 6) on 2,000 domain-rule-calibrated samples for each remaining state:
+\begin{itemize}
+    \item \textbf{Telangana:} Upstream Godavari inflow, 24h/72h rain, maximum temperature (heatwave threshold), humidity, and urban density.
+    \item \textbf{Andhra Pradesh:} Dowleswaram/Prakasam barrage discharge, sustained wind speed, coastal proximity, sea swell height, and 24h rain.
+    \item \textbf{Karnataka:} KRS/Almatti reservoir inflow, terrain elevation (Western Ghats), 24h/72h rain, and urban density.
+    \item \textbf{Tamil Nadu:} Chembarambakkam/Mettur reservoir release, Northeast Monsoon cumulative rain, wind gusts, and coastal distance.
+\end{itemize}
+
+On the frontend, SIDAS renders OpenStreetMap as its default Leaflet radar canvas with toggleable RainViewer live precipitation tiles, regional relief camp markers with routing links, live Open-Meteo 24h rainfall KPIs, an interactive What-If parameter simulator, alert localization in five languages (English, Telugu, Tamil, Malayalam, Kannada), a Supabase-backed SOS submission queue, and a service worker (\texttt{sw.js}) that caches helplines for offline use.
+
+\section{Empirical Evaluation and Verification}
+
+\subsection{Kerala 2019--2024 Holdout Results}
+All Kerala models were trained strictly on 2000--2018 observations and tested on the untouched 2019--2024 holdout containing 23 danger events and 40 warning events. Table~\ref{tab:kerala_metrics} reports day-level discrimination and event capture rates.
+
+\begin{table}[htbp]
+\caption{Kerala 2019--2024 Holdout Performance Comparison}
+\begin{center}
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Target} & \textbf{Model} & \textbf{ROC-AUC} & \textbf{PR-AUC} & \textbf{Event Rec.} & \textbf{FA/Yr} \\
+\midrule
+Danger & Logistic Reg. & \textbf{0.9276} & \textbf{0.2885} & 60.87\% (14/23) & 13.0 \\
+Danger & Grad. Boosting & 0.8476 & 0.2697 & 43.48\% (10/23) & \textbf{5.5} \\
+Danger & Rule Baseline & 0.9151 & 0.2120 & \textbf{73.91\%} (17/23) & 25.2 \\
+\midrule
+Warning & Logistic Reg. & \textbf{0.9220} & \textbf{0.4266} & 65.00\% (26/40) & 37.7 \\
+Warning & Grad. Boosting & 0.9049 & 0.3815 & 30.00\% (12/40) & \textbf{4.8} \\
+Warning & Rule Baseline & 0.9102 & 0.3635 & \textbf{67.50\%} (27/40) & 43.2 \\
+\bottomrule
+\end{tabular}
+\label{tab:kerala_metrics}
+\end{center}
+\end{table}
+
+Clipped Logistic Regression achieved the strongest ranking performance across both Danger (ROC-AUC 0.9276, PR-AUC 0.2885) and Warning (ROC-AUC 0.9220, PR-AUC 0.4266) targets. Under the pooled holdout audit, the operational danger threshold ($\theta_d = 0.9360$) detected 21 of 23 danger events (91.30\% event recall, 77.05\% day recall, 12.50\% day precision), while the warning threshold ($\theta_w = 0.9223$) detected 29 of 40 warning events (72.50\% event recall, 71.54\% day recall, 21.52\% day precision).
+
+\subsection{JSON Parity, State Models, and Automated Tests}
+Checking the standalone JSON scorer against the reference scikit-learn model across all 12,099 historical rows showed a maximum absolute score discrepancy of $0.00\times 10^{0}$ ($< 10^{-9}$) and 100.00\% flag agreement. The four threshold-calibrated state Random Forest models achieved test accuracies of 98.5\% (Telangana; upstream inflow importance 37.84\%), 99.5\% (Andhra Pradesh; barrage discharge 63.65\%), 99.5\% (Karnataka; reservoir inflow 61.31\%), and 100.0\% (Tamil Nadu; reservoir release 70.28\%). The codebase is further guarded by 35 automated \texttt{pytest} checks covering data schema integrity, causal leakage prevention, unvalidated-zone gating, input clamping, and API endpoints.
+
+\section{Limitations and Future Work}
+Several constraints remain open for future iterations. First, the Kerala river-stage model relies on rainfall and soil moisture without explicit upstream dam gate schedules (such as Kakki or Maniyar), which can shift downstream levels independently of local rain. Second, Kottayam's CWC record starts in June 2015, leaving fewer holdout danger events and requiring an automated low-sample notice in the interface. Third, outputs represent uncalibrated risk indices rather than true flood probabilities. Next steps include replacing synthetic threshold distributions in the four neighboring states with multi-year CWC and IMD gauge archives and adding automated Common Alerting Protocol (CAP) ingestion.
+
+\section{Conclusion}
+SIDAS demonstrates that reliable multi-state disaster forecasting and emergency response tooling can operate together without expensive compute infrastructure. By pairing a strictly causal, pure-JSON river-basin model validated on 25 years of Kerala CWC records with domain-calibrated state scorers, live Open-Meteo and RainViewer feeds, multilingual advisories, and offline-capable SOS workflows, the platform provides an auditable blueprint for regional early warning systems.
+
+\section*{Acknowledgment}
+The author thanks Dr. Mrinalini Rana, School of Computer Science and Engineering, Lovely Professional University, Phagwara, India, for her mentorship throughout this project, and acknowledges the Central Water Commission (CWC) and Open-Meteo for open hydrological and meteorological datasets.
+
+\begin{thebibliography}{00}
+\bibitem{b1} Central Water Commission (CWC), ``Flood Forecasting and Hydrological Observation Network,'' Ministry of Jal Shakti, Government of India, 2024. [Online]. Available: \url{https://cwc.gov.in/}
+\bibitem{b2} Open-Meteo, ``Free Weather and Historical ERA5 Reanalysis API,'' 2024. [Online]. Available: \url{https://open-meteo.com/}
+\bibitem{b3} National Disaster Management Authority (NDMA), ``National Disaster Management Guidelines: Management of Floods,'' Government of India, New Delhi.
+\bibitem{b4} F. Pedregosa et al., ``Scikit-learn: Machine Learning in Python,'' \textit{Journal of Machine Learning Research}, vol. 12, pp. 2825--2830, 2011.
+\bibitem{b5} RainViewer, ``Weather Radar API Documentation,'' 2024. [Online]. Available: \url{https://www.rainviewer.com/api.html}
+\bibitem{b6} K. P. Sudheer et al., ``Role of antecedent soil moisture and rainfall in Western Ghats riverine flooding,'' \textit{Journal of Hydrology}, 2019.
+\end{thebibliography}
+
+\end{document}

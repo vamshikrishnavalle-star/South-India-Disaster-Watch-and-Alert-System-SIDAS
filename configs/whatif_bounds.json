@@ -1,0 +1,16 @@
+{
+  "description": "Authoritative historical and training upper bounds for interactive what-if simulation.",
+  "rain_1d_slider_bounds_mm": {
+    "Pathanamthitta": {
+      "training_max_mm": 138.1,
+      "clip_max_mm": 152.6,
+      "recommended_slider_max_mm": 138.1
+    },
+    "Kottayam": {
+      "training_max_mm": 152.6,
+      "clip_max_mm": 152.6,
+      "recommended_slider_max_mm": 152.6
+    },
+    "default_upper_bound_mm": 152.6
+  }
+}
