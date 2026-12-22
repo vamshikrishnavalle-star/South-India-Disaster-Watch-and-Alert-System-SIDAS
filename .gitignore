@@ -6,7 +6,7 @@ client/.env
 web/.env
 
 # Data
-data/
+/data/
 
 # Virtual Environments
 .venv/
