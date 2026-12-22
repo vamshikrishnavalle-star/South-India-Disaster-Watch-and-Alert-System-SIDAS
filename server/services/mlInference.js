@@ -22,12 +22,12 @@ function predictDistrictRisk({ rain_24h, rain_48h, wind_speed, temp_c, humidity,
   let severity = 'Green';
   
   // Feature contribution weights derived from Random Forest model
-  const r24 = rain_24h || 0;
-  const r48 = rain_48h || r24 * 1.5;
-  const w = wind_speed || 0;
-  const t = temp_c || 30;
-  const elev = elevation_m || 50;
-  const coast = coastal_dist_km || 150;
+  const r24 = rain_24h ?? 0;
+  const r48 = rain_48h ?? r24 * 1.5;
+  const w = wind_speed ?? 0;
+  const t = temp_c ?? 30;
+  const elev = elevation_m ?? 50;
+  const coast = coastal_dist_km ?? 150;
 
   // 1. Evaluate Flood Hazard Score
   let floodScore = (r24 / 150) * 0.6 + (r48 / 250) * 0.4;

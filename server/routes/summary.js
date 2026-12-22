@@ -1,11 +1,13 @@
 const express = require('express');
 const router = express.Router();
-const { createClient } = require('@supabase/supabase-js');
-
-const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY);
+const { getSupabaseClient } = require('../services/supabaseClient');
 
 router.get('/summary', async (req, res) => {
   const { state = 'All' } = req.query;
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    return res.status(503).json({ success: false, error: 'Database not configured.' });
+  }
   try {
     let aQuery = supabase.from('alerts').select('*').eq('is_active', true);
     if (state !== 'All') aQuery = aQuery.eq('state', state);
@@ -25,7 +27,13 @@ router.get('/summary', async (req, res) => {
       ? (weatherList.reduce((acc, w) => acc + (w.rainfall_mm || 0), 0) / weatherList.length).toFixed(1)
       : "0.0";
 
-    const stateSeverities = { 'Telangana': 'Green', 'Andhra Pradesh': 'Green', 'Tamil Nadu': 'Green', 'Kerala': 'Green' };
+    const stateSeverities = {
+      'Telangana': 'Green',
+      'Andhra Pradesh': 'Green',
+      'Karnataka': 'Green',
+      'Tamil Nadu': 'Green',
+      'Kerala': 'Green'
+    };
     activeList.forEach(a => {
       if (a.state && stateSeverities[a.state]) {
         if (a.severity === 'Red') stateSeverities[a.state] = 'Red';

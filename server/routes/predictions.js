@@ -1,7 +1,7 @@
 // server/routes/predictions.js
 const express = require('express');
 const router = express.Router();
-const { createClient } = require('@supabase/supabase-js');
+const { getSupabaseClient } = require('../services/supabaseClient');
 const { predictDistrictRisk } = require('../services/mlInference');
 
 const DEFAULT_WEATHER_HUBS = [
@@ -9,6 +9,8 @@ const DEFAULT_WEATHER_HUBS = [
   { city: 'Warangal', state: 'Telangana', temp_c: 33.8, rainfall_mm: 5.0, wind_kmph: 14.0, humidity: 65 },
   { city: 'Visakhapatnam', state: 'Andhra Pradesh', temp_c: 31.5, rainfall_mm: 45.0, wind_kmph: 68.0, humidity: 82 },
   { city: 'Vijayawada', state: 'Andhra Pradesh', temp_c: 35.0, rainfall_mm: 18.0, wind_kmph: 22.0, humidity: 70 },
+  { city: 'Bengaluru', state: 'Karnataka', temp_c: 27.4, rainfall_mm: 36.0, wind_kmph: 21.0, humidity: 78 },
+  { city: 'Kodagu (Madikeri)', state: 'Karnataka', temp_c: 22.5, rainfall_mm: 92.0, wind_kmph: 26.0, humidity: 91 },
   { city: 'Chennai', state: 'Tamil Nadu', temp_c: 32.0, rainfall_mm: 38.0, wind_kmph: 42.0, humidity: 80 },
   { city: 'Coimbatore', state: 'Tamil Nadu', temp_c: 28.5, rainfall_mm: 15.0, wind_kmph: 16.0, humidity: 74 },
   { city: 'Kochi', state: 'Kerala', temp_c: 29.8, rainfall_mm: 85.0, wind_kmph: 35.0, humidity: 88 },
@@ -21,8 +23,8 @@ router.get('/predictions', async (req, res) => {
   try {
     let weatherData = null;
 
-    if (process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY) {
-      const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY);
+    const supabase = getSupabaseClient();
+    if (supabase) {
       let wQuery = supabase.from('weather_cache').select('*');
       if (state !== 'All') wQuery = wQuery.eq('state', state);
 
@@ -42,7 +44,8 @@ router.get('/predictions', async (req, res) => {
       let elevation = 50;
       let coastalDist = 150;
 
-      if (w.city.includes('Wayanad') || w.city.includes('Idukki')) elevation = 900;
+      if (w.city.includes('Wayanad') || w.city.includes('Idukki') || w.city.includes('Kodagu')) elevation = 950;
+      if (w.city.includes('Bengaluru')) elevation = 920;
       if (w.city.includes('Coimbatore')) elevation = 410;
       if (w.city.includes('Visakhapatnam') || w.city.includes('Chennai') || w.city.includes('Kochi')) coastalDist = 5;
 

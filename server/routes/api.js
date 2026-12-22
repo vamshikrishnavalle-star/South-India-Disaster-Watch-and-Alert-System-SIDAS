@@ -1,8 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { createClient } = require('@supabase/supabase-js');
-
-const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY);
+const { getSupabaseClient } = require('../services/supabaseClient');
 
 router.get('/health', (req, res) => {
   res.json({ system: "SIDAS Engine", status: "HEALTHY", timestamp: new Date().toISOString() });
@@ -10,6 +8,8 @@ router.get('/health', (req, res) => {
 
 router.get('/alerts', async (req, res) => {
   const { state, district, hazard, severity } = req.query;
+  const supabase = getSupabaseClient();
+  if (!supabase) return res.status(503).json({ success: false, error: 'Database not configured.' });
   try {
     let q = supabase.from('alerts').select('*').eq('is_active', true).order('issued_at', { ascending: false });
     if (state && state !== 'All') q = q.eq('state', state);
@@ -28,6 +28,8 @@ router.get('/alerts', async (req, res) => {
 
 router.get('/helplines', async (req, res) => {
   const { state } = req.query;
+  const supabase = getSupabaseClient();
+  if (!supabase) return res.status(503).json({ success: false, error: 'Database not configured.' });
   try {
     let q = supabase.from('helplines').select('*');
     if (state && state !== 'All') q = q.eq('state', state);

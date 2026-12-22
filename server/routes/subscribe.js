@@ -1,11 +1,14 @@
 const express = require('express');
 const router = express.Router();
-const { createClient } = require('@supabase/supabase-js');
-
-const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY);
+const { getSupabaseClient } = require('../services/supabaseClient');
 
 router.post('/subscribe', async (req, res) => {
-  const { channel, endpoint_or_chatid, subscribed_states, min_severity, preferred_language } = req.body;
+  const { channel, endpoint_or_chatid, subscribed_states, min_severity, preferred_language } = req.body || {};
+  if (!endpoint_or_chatid) {
+    return res.status(400).json({ success: false, error: 'endpoint_or_chatid is required.' });
+  }
+  const supabase = getSupabaseClient();
+  if (!supabase) return res.status(503).json({ success: false, error: 'Database not configured.' });
   try {
     const { error } = await supabase.from('subscriptions').upsert({
       channel: channel || 'WebPush', endpoint_or_chatid,
