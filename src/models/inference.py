@@ -445,7 +445,17 @@ def compute_whatif_sensitivity(slug: str, extra_rain_mm: float) -> Dict[str, Any
     # Determine runtime slider max = min(dataset daily max, training clip max for rain_1d)
     clip_max_r1 = float(CLIP_RANGES["rain_1d"][1])
     dataset_max_r1 = clip_max_r1
-    if DATASET_PARQUET_PATH.exists():
+    bounds_json_path = ROOT_DIR / "configs" / "whatif_bounds.json"
+    if bounds_json_path.exists():
+        try:
+            with open(bounds_json_path, "r", encoding="utf-8") as bf:
+                bdata = json.load(bf)
+                z_b = bdata.get("rain_1d_slider_bounds_mm", {}).get(zone.district, {})
+                if "training_max_mm" in z_b:
+                    dataset_max_r1 = float(z_b["training_max_mm"])
+        except Exception:
+            pass
+    elif DATASET_PARQUET_PATH.exists():
         try:
             df = pd.read_parquet(DATASET_PARQUET_PATH)
             z_df = df[df["zone"].str.lower().str.contains(zone.district.lower())]
